@@ -1,0 +1,36 @@
+diff --git a/lib/model/model.go b/lib/model/model.go
+index 952d8b650..5e33c2721 100644
+--- a/lib/model/model.go
++++ b/lib/model/model.go
+@@ -855,8 +855,10 @@ func (comp *FolderCompletion) setCompletionPct() {
+ 	// If the completion is 100% but there are deletes we need to handle,
+ 	// drop it down a notch. Hack for consumers that look only at the
+ 	// percentage (our own GUI does the same calculation as here on its own
+-	// and needs the same fixup).
+-	if comp.NeedBytes == 0 && comp.NeedDeletes > 0 {
++	// and needs the same fixup). Only do this while there is still something
++	// else to sync; if the pending deletes are all that is left, the folder
++	// is as complete as it can get and the completion must stay at 100%.
++	if comp.NeedBytes == 0 && comp.NeedItems > 0 && comp.NeedDeletes > 0 {
+ 		comp.CompletionPct = 95 // chosen by fair dice roll
+ 	}
+ }
+diff --git a/lib/model/model_test.go b/lib/model/model_test.go
+index b5dd87c83..d0772f539 100644
+--- a/lib/model/model_test.go
++++ b/lib/model/model_test.go
+@@ -3866,10 +3866,11 @@ func TestCompletionEmptyGlobal(t *testing.T) {
+ 	files[0].Version = files[0].Version.Update(device1.Short())
+ 	must(t, m.sdb.Update(fcfg.ID, device1, files))
+ 
+-	// Our completion should be 95%
++	// Pending deletes are the only outstanding work, so the completion
++	// must not be lowered from 100%.
+ 	comp := m.testCompletion(protocol.LocalDeviceID, fcfg.ID)
+-	if comp.CompletionPct != 95 {
+-		t.Error("Expected completion of 95%, got", comp.CompletionPct)
++	if comp.CompletionPct != 100 {
++		t.Error("Expected completion of 100%, got", comp.CompletionPct)
+ 	}
+ }
+ 

@@ -1,0 +1,400 @@
+name: Build Fork Release
+
+# Builds and signs the fork's Release APKs.
+#
+#   push to main      -> signed build uploaded as a workflow artifact (no GitHub Release)
+#   push of a v* tag  -> signed build uploaded as a workflow artifact + GitHub Release for that tag
+#   workflow_dispatch -> build the selected ref; with the `tag` input, also publish a Release
+#
+# Release signing secrets (Settings -> Secrets and variables -> Actions):
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# See FORK_SETUP.md for details.
+#
+# The patched Go core is built here, so this workflow is independent from the
+# upstream reusable workflows in common-build.yaml / common-sign.yaml.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (e.g. v2.2.1.0-rc.1). Leave empty to build the selected ref without publishing a Release.'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-fork-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  APP_ID: com.github.catfriend1.syncthingfork
+  SYNCTHING_SUBMODULE: syncthing/src/github.com/syncthing/syncthing
+  PATCH_FILE: patches/fix-completion-95.patch
+
+jobs:
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    outputs:
+      build_ref: ${{ steps.meta.outputs.build_ref }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - name: Resolve build target
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          REF: ${{ github.ref }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          build_ref="$REF"
+          release_tag=""
+          case "$EVENT_NAME" in
+            push)
+              if [ "$REF_TYPE" = "tag" ]; then
+                build_ref="refs/tags/$REF_NAME"
+                release_tag="$REF_NAME"
+              fi
+              ;;
+            workflow_dispatch)
+              if [ -n "$INPUT_TAG" ]; then
+                build_ref="refs/tags/$INPUT_TAG"
+                release_tag="$INPUT_TAG"
+              elif [ "$REF_TYPE" = "tag" ]; then
+                release_tag="$REF_NAME"
+              fi
+              ;;
+          esac
+          prerelease=false
+          case "$release_tag" in
+            *-rc.*|*-rc|*-beta*|*-alpha*) prerelease=true ;;
+          esac
+          {
+            echo "build_ref=$build_ref"
+            echo "release_tag=$release_tag"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+          echo "Build ref: $build_ref"
+          echo "Release tag: ${release_tag:-<none>} (prerelease=$prerelease)"
+
+      - name: Verify release tag exists
+        if: ${{ steps.meta.outputs.release_tag != '' }}
+        env:
+          TAG: ${{ steps.meta.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}" >/dev/null
+          echo "Tag ${TAG} exists."
+
+      - name: Check release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: ${name}"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Add the four release signing secrets described in FORK_SETUP.md, then re-run this workflow."
+            exit 1
+          fi
+
+  build:
+    name: Build signed release
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.build_ref }}
+          submodules: recursive
+          fetch-depth: 0
+
+      # The Syncthing submodule lives at syncthing/src/github.com/syncthing/syncthing.
+      # This step MUST run before any Go/native compilation (Gradle's buildNative).
+      - name: Apply Syncthing completion patch
+        run: |
+          set -euo pipefail
+          git -C "$SYNCTHING_SUBMODULE" apply --check "$PWD/$PATCH_FILE"
+          git -C "$SYNCTHING_SUBMODULE" apply "$PWD/$PATCH_FILE"
+          git -C "$SYNCTHING_SUBMODULE" --no-pager diff --stat
+          # Guard: fail if a future merge silently changed the patched logic.
+          grep -Fq 'if comp.NeedBytes == 0 && comp.NeedItems > 0 && comp.NeedDeletes > 0 {' \
+            "$SYNCTHING_SUBMODULE/lib/model/model.go"
+          grep -Fq 'comp.CompletionPct != 100' "$SYNCTHING_SUBMODULE/lib/model/model_test.go"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Get NDK version from Gradle catalog
+        id: get_ndk_version
+        run: |
+          set -eu
+          NDK_VERSION=$(grep 'ndk-version = ' gradle/libs.versions.toml | cut -d '"' -f 2)
+          echo "ndk_version=${NDK_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Load pinned Go version
+        run: echo "GO_VERSION=$(grep -m1 '^go_version =' gradle/libs.versions.toml | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/')" >> "$GITHUB_ENV"
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Cache Go modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-fork-go${{ env.GO_VERSION }}-${{ hashFiles('syncthing/src/github.com/syncthing/syncthing/go.sum') }}
+
+      - name: Get Syncthing commit, tag and patch hash
+        id: syncthing
+        run: |
+          set -eu
+          SYNCTHING_COMMIT=$(git -C "$SYNCTHING_SUBMODULE" rev-parse HEAD)
+          SYNCTHING_TAG=$(git -C "$SYNCTHING_SUBMODULE" describe --always)
+          PATCH_SHA256=$(sha256sum "$PATCH_FILE" | cut -d ' ' -f1)
+          {
+            echo "SYNCTHING_COMMIT=${SYNCTHING_COMMIT}"
+            echo "SYNCTHING_TAG=${SYNCTHING_TAG}"
+            echo "PATCH_SHA256=${PATCH_SHA256}"
+          } >> "$GITHUB_ENV"
+          {
+            echo "syncthing_commit=${SYNCTHING_COMMIT}"
+            echo "syncthing_tag=${SYNCTHING_TAG}"
+            echo "patch_sha256=${PATCH_SHA256}"
+          } >> "$GITHUB_OUTPUT"
+
+      # The key includes the patch hash: cached libraries are only reused for the
+      # same upstream commit AND the same patch, never for an unpatched build.
+      - name: Cache prebuilt native libraries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /opt/syncthing-android-prereq/prebuilt-jnilibs
+          key: ${{ runner.os }}-fork-prebuilt-go${{ env.GO_VERSION }}-ndk${{ steps.get_ndk_version.outputs.ndk_version }}-${{ steps.syncthing.outputs.syncthing_tag }}-${{ steps.syncthing.outputs.syncthing_commit }}-${{ steps.syncthing.outputs.patch_sha256 }}
+
+      - name: Set Gradle and Android user home environment variables
+        run: |
+          set -eu
+          echo "GRADLE_USER_HOME=${{ runner.temp }}/.gradle" >> "$GITHUB_ENV"
+          echo "ANDROID_USER_HOME=${{ runner.temp }}/.android" >> "$GITHUB_ENV"
+          mkdir -p "${{ runner.temp }}/.gradle" "${{ runner.temp }}/.android"
+
+      - name: Cache Android SDK
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/android-sdk
+          key: android-sdk-${{ runner.os }}-ndk${{ steps.get_ndk_version.outputs.ndk_version }}
+
+      - name: Get Android cmdline-tools version from Gradle catalog
+        id: get_cmdline_tools_version
+        run: |
+          set -eu
+          CMDLINE_TOOLS_VERSION=$(grep 'android-cmdline-tools = ' gradle/libs.versions.toml | cut -d '"' -f 2)
+          echo "cmdline_tools_version=${CMDLINE_TOOLS_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Android SDK
+        run: |
+          set -eu
+          echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> "$GITHUB_ENV"
+          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/android-sdk/cmdline-tools/latest" ]; then
+            echo "Android SDK found in cache - skipping installation"
+          else
+            echo "Installing Android SDK from scratch"
+            SDK_TOOLS_VERSION="${{ steps.get_cmdline_tools_version.outputs.cmdline_tools_version }}"
+            SDK_TOOLS_FILE="commandlinetools-linux-${SDK_TOOLS_VERSION}_latest.zip"
+            mkdir -p "$HOME/android-sdk/cmdline-tools"
+            cd "$HOME/android-sdk/cmdline-tools"
+            wget -q "https://dl.google.com/android/repository/${SDK_TOOLS_FILE}"
+            unzip -q "${SDK_TOOLS_FILE}"
+            rm "${SDK_TOOLS_FILE}"
+            mv cmdline-tools latest
+            yes | "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --licenses
+          fi
+
+      - name: Prepare prebuilt native libraries cache directory
+        run: |
+          set -eu
+          sudo mkdir -p /opt/syncthing-android-prereq/prebuilt-jnilibs
+          sudo chown -R runner:runner /opt/syncthing-android-prereq || true
+          if [ -d "/opt/syncthing-android-prereq/prebuilt-jnilibs/${SYNCTHING_COMMIT}" ]; then
+            echo "Found cached patched native libraries for ${SYNCTHING_COMMIT}"
+          else
+            echo "No cached native libraries for ${SYNCTHING_COMMIT} - will build from scratch"
+          fi
+
+      - name: Build app
+        run: |
+          set -eu
+          unset ANDROID_NDK_HOME
+          git config --global --add safe.directory '*'
+          ./gradlew --no-daemon buildNative lintRelease assembleRelease
+
+      - name: Save prebuilt native libraries to cache
+        run: |
+          set -eu
+          mkdir -p "/opt/syncthing-android-prereq/prebuilt-jnilibs/${SYNCTHING_COMMIT}"
+          if [ -d "app/src/main/jniLibs" ]; then
+            cp -a app/src/main/jniLibs/. "/opt/syncthing-android-prereq/prebuilt-jnilibs/${SYNCTHING_COMMIT}/"
+            echo "Saved native libraries for ${SYNCTHING_COMMIT}"
+          else
+            echo "No native libraries found to cache"
+          fi
+
+      - name: Extract application ID from Gradle config
+        run: |
+          set -eu
+          APPLICATION_ID="$(grep "applicationId = " app/build.gradle.kts | cut -d '"' -f 2)"
+          echo "APPLICATION_ID=${APPLICATION_ID}" >> "$GITHUB_ENV"
+          echo "Extracted application ID: ${APPLICATION_ID}"
+          test "${APPLICATION_ID}" = "${APP_ID}"
+
+      - name: Get app version from libs.versions.toml
+        run: |
+          set -eu
+          VERSION=$(grep 'version-name = ' gradle/libs.versions.toml | cut -d '"' -f 2)
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Rename unsigned release artifacts
+        run: |
+          set -eu
+          mkdir -p dist/unsigned
+          cd app/build/outputs/apk/release
+          for UNSIGNED_APK in *.apk; do
+            ABI="$(basename -- "${UNSIGNED_APK}")"
+            ABI="${ABI%-release-unsigned.apk}"
+            ABI="${ABI#app-}"
+            if [ "$ABI" = "universal" ]; then
+              ABI=""
+            else
+              ABI="_${ABI}"
+            fi
+            TARGET="${GITHUB_WORKSPACE}/dist/unsigned/${APPLICATION_ID}_release_v${VERSION}${ABI}.apk"
+            echo "Renaming ${UNSIGNED_APK} to $(basename -- "${TARGET}")"
+            mv "${UNSIGNED_APK}" "${TARGET}"
+          done
+          ls -l "${GITHUB_WORKSPACE}/dist/unsigned"
+
+      - name: Install apksigner
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apksigner
+
+      - name: Sign release APKs
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KEYSTORE="$RUNNER_TEMP/fork-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          for UNSIGNED_APK in dist/unsigned/*.apk; do
+            SIGNED_APK="dist/$(basename -- "$UNSIGNED_APK")"
+            echo "Signing $(basename -- "$UNSIGNED_APK")"
+            apksigner sign \
+              --ks "$KEYSTORE" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEYSTORE_PASSWORD \
+              --key-pass env:KEY_PASSWORD \
+              --out "$SIGNED_APK" \
+              "$UNSIGNED_APK"
+            apksigner verify --verbose --print-certs "$SIGNED_APK" > /dev/null
+          done
+          rm -f "$KEYSTORE"
+          (cd dist && sha256sum ./*.apk > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload signed APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fork-release-apks
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: [prepare, build]
+    if: ${{ needs.prepare.outputs.release_tag != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout first: actions/checkout cleans untracked files in the workspace.
+      - name: Checkout release notes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.build_ref }}
+          fetch-depth: 1
+
+      - name: Download signed APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fork-release-apks
+          path: release-assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.release_tag }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          {
+            echo "> Signed fork build of Syncthing-Fork ${TAG}, with the Syncthing core completion fix"
+            echo "> (reports 100% when only pending deletes are left, e.g. with \`ignoreDelete\`)."
+            echo
+            if [ -s app/src/main/play/release-notes/en-US/default.txt ]; then
+              cat app/src/main/play/release-notes/en-US/default.txt
+            else
+              echo "Automated upstream build ${TAG}."
+            fi
+          } > "$NOTES"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists - uploading/replacing assets"
+            gh release upload "$TAG" release-assets/*.apk release-assets/SHA256SUMS.txt --clobber
+          else
+            args=(release create "$TAG" --title "Syncthing-Fork ${TAG}" --notes-file "$NOTES")
+            if [ "$PRERELEASE" = "true" ]; then
+              args+=(--prerelease)
+            fi
+            gh "${args[@]}" release-assets/*.apk release-assets/SHA256SUMS.txt
+          fi

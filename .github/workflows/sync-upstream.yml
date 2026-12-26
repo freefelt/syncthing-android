@@ -1,0 +1,207 @@
+name: Sync Upstream
+
+# Pulls researchxxl/syncthing-android into this fork and queues the fork build.
+#
+# - Merges upstream main into fork main every day at 04:00 UTC.
+# - Pushes upstream tags to the fork.
+# - Fork-owned files (patches/ and the two fork workflows) are never overwritten.
+# - Because pushes made with GITHUB_TOKEN do not trigger other workflows, the
+#   fork build is started explicitly with `gh workflow run` (workflow_dispatch).
+# - If merging upstream breaks the completion patch, nothing is pushed and an
+#   issue is opened so the patch can be updated.
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/researchxxl/syncthing-android.git
+  SYNCTHING_SUBMODULE: syncthing/src/github.com/syncthing/syncthing
+
+jobs:
+  sync:
+    name: Sync main and queue fork builds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      - name: Fetch upstream main and tags
+        run: |
+          set -euo pipefail
+          git remote add upstream "$UPSTREAM_URL" 2>/dev/null || git remote set-url upstream "$UPSTREAM_URL"
+          git fetch --no-tags upstream 'refs/heads/main:refs/remotes/upstream/main'
+          git fetch --tags upstream
+
+      - name: Merge upstream main (keep fork-owned files)
+        id: merge
+        run: |
+          set -euo pipefail
+          BASE_HEAD=$(git rev-parse HEAD)
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Fork main already contains upstream/main - nothing to merge."
+            echo "main_changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! git merge --no-commit --no-ff upstream/main; then
+            echo "Merge produced conflicts - checking whether they are all in fork-owned files."
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            BAD=0
+            while IFS= read -r path; do
+              [ -n "$path" ] || continue
+              case "$path" in
+                patches/*|.github/workflows/build-fork.yml|.github/workflows/sync-upstream.yml)
+                  echo "Keeping the fork version of $path"
+                  git checkout --ours -- "$path"
+                  git add -- "$path"
+                  ;;
+                *)
+                  echo "::error::Unresolved upstream merge conflict in $path"
+                  BAD=1
+                  ;;
+              esac
+            done <<< "$CONFLICTS"
+            if [ "$BAD" -ne 0 ] || ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+              echo "::error::Merge conflict while merging upstream/main. Fork main was not changed."
+              git status --short || true
+              git merge --abort || true
+              exit 1
+            fi
+          fi
+
+          # Never let an upstream change overwrite fork-owned files.
+          if ! git diff --cached --quiet -- \
+              patches \
+              .github/workflows/build-fork.yml \
+              .github/workflows/sync-upstream.yml; then
+            echo "Upstream touched fork-owned files - restoring the fork versions."
+            git checkout "$BASE_HEAD" -- \
+              patches \
+              .github/workflows/build-fork.yml \
+              .github/workflows/sync-upstream.yml
+            git add patches .github/workflows/build-fork.yml .github/workflows/sync-upstream.yml
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit after the merge."
+            git merge --abort || true
+            echo "main_changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git commit --no-edit
+          echo "main_changed=true" >> "$GITHUB_OUTPUT"
+          git log --oneline -3
+
+      - name: Verify the completion patch still applies
+        if: ${{ steps.merge.outputs.main_changed == 'true' }}
+        run: |
+          set -euo pipefail
+          git submodule update --init --recursive
+          git -C "$SYNCTHING_SUBMODULE" apply --check "$PWD/patches/fix-completion-95.patch"
+          echo 'fix-completion-95.patch still applies cleanly.'
+
+      - name: Push main
+        if: ${{ steps.merge.outputs.main_changed == 'true' }}
+        run: git push origin HEAD:main
+
+      - name: Sync upstream tags to the fork
+        run: |
+          set -euo pipefail
+          git ls-remote --tags origin 'refs/tags/*' \
+            | sed -E 's#^[0-9a-f]+\s+refs/tags/##; s#\^\{\}$##' \
+            | sort -u > "$RUNNER_TEMP/fork-tags.txt"
+          git tag --list | sort -u > "$RUNNER_TEMP/local-tags.txt"
+          comm -23 "$RUNNER_TEMP/local-tags.txt" "$RUNNER_TEMP/fork-tags.txt" > "$RUNNER_TEMP/new-tags.txt" || true
+
+          if [ -s "$RUNNER_TEMP/new-tags.txt" ]; then
+            echo "New upstream tags to push:"
+            cat "$RUNNER_TEMP/new-tags.txt"
+            mapfile -t NEW_TAGS < "$RUNNER_TEMP/new-tags.txt"
+            REFS=()
+            for TAG in "${NEW_TAGS[@]}"; do
+              REFS+=("refs/tags/${TAG}")
+            done
+            git push origin "${REFS[@]}"
+          else
+            echo "No new upstream tags."
+          fi
+
+      - name: Queue release builds for the latest upstream tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mapfile -t TAGS < <(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/v*')
+          if [ "${#TAGS[@]}" -eq 0 ]; then
+            echo "No v* tags found."
+            exit 0
+          fi
+          latest="${TAGS[0]}"
+          latest_stable=""
+          for tag in "${TAGS[@]}"; do
+            case "$tag" in
+              *-rc.*|*-rc|*-beta*|*-alpha*) ;;
+              *) latest_stable="$tag"; break ;;
+            esac
+          done
+
+          mapfile -t CANDIDATES < <(printf '%s\n' "$latest" "$latest_stable" | awk 'NF && !seen[$0]++')
+          for tag in "${CANDIDATES[@]}"; do
+            if gh release view "$tag" --json tagName >/dev/null 2>&1; then
+              echo "Release ${tag} already exists - skipping."
+            else
+              echo "Dispatching Build Fork Release for ${tag}"
+              gh workflow run build-fork.yml --ref main -f "tag=${tag}"
+            fi
+          done
+
+      - name: Queue main build (if main changed)
+        if: ${{ steps.merge.outputs.main_changed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run build-fork.yml --ref main
+
+      - name: Report failure as an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="Automatic upstream sync failed"
+          BODY="The upstream sync workflow failed. See the workflow run: ${RUN_URL}"
+          NUMBER=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == "'"$TITLE"'") | .number' | head -n 1 || true)
+          if [ -n "${NUMBER:-}" ]; then
+            gh issue comment "$NUMBER" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
