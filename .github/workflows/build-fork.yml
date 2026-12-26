@@ -129,6 +129,21 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      # Upstream tags are commits from the upstream repository, so their tree does
+      # not contain patches/ from fork main. Take the fork patch from fork main.
+      # (A tag created directly in this fork already contains it and is left as is.)
+      - name: Overlay fork patch onto an upstream tag checkout
+        run: |
+          set -euo pipefail
+          if [ -f "$PATCH_FILE" ]; then
+            echo "Patch file is already present in the checked out ref."
+            exit 0
+          fi
+          echo "Upstream tag does not contain fork files - taking the patch from fork main."
+          git fetch --no-tags origin main
+          git checkout FETCH_HEAD -- "$PATCH_FILE"
+          git status --short
+
       # The Syncthing submodule lives at syncthing/src/github.com/syncthing/syncthing.
       # This step MUST run before any Go/native compilation (Gradle's buildNative).
       - name: Apply Syncthing completion patch
