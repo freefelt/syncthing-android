@@ -149,7 +149,7 @@ jobs:
             echo "No new upstream tags."
           fi
 
-      - name: Queue release builds for the latest upstream tags
+      - name: Queue release builds for the latest upstream stable tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -160,7 +160,6 @@ jobs:
             echo "No v* tags found."
             exit 0
           fi
-          latest="${TAGS[0]}"
           latest_stable=""
           for tag in "${TAGS[@]}"; do
             case "$tag" in
@@ -168,16 +167,16 @@ jobs:
               *) latest_stable="$tag"; break ;;
             esac
           done
-
-          mapfile -t CANDIDATES < <(printf '%s\n' "$latest" "$latest_stable" | awk 'NF && !seen[$0]++')
-          for tag in "${CANDIDATES[@]}"; do
-            if gh release view "$tag" --json tagName >/dev/null 2>&1; then
-              echo "Release ${tag} already exists - skipping."
-            else
-              echo "Dispatching Build Fork Release for ${tag}"
-              gh workflow run build-fork.yml --ref main -f "tag=${tag}"
-            fi
-          done
+          if [ -z "$latest_stable" ]; then
+            echo "No stable v* tag found."
+            exit 0
+          fi
+          if gh release view "$latest_stable" --json tagName >/dev/null 2>&1; then
+            echo "Release ${latest_stable} already exists - skipping."
+          else
+            echo "Dispatching Build Fork Release for ${latest_stable}"
+            gh workflow run build-fork.yml --ref main -f "tag=${latest_stable}"
+          fi
 
       - name: Queue main build (if main changed)
         if: ${{ steps.merge.outputs.main_changed == 'true' }}
