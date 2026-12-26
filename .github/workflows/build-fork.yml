@@ -35,7 +35,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_ID: com.github.catfriend1.syncthingfork
+  APP_ID: com.github.freefelt.syncthing
   SYNCTHING_SUBMODULE: syncthing/src/github.com/syncthing/syncthing
   PATCH_FILE: patches/fix-completion-95.patch
 
@@ -394,7 +394,7 @@ jobs:
           set -euo pipefail
           NOTES="$RUNNER_TEMP/release-notes.md"
           {
-            echo "> Signed fork build of Syncthing-Fork ${TAG}, with the Syncthing core completion fix"
+            echo "> Signed fork build of Syncthing ${TAG}, with the Syncthing core completion fix"
             echo "> (reports 100% when only pending deletes are left, e.g. with \`ignoreDelete\`)."
             echo
             if [ -s app/src/main/play/release-notes/en-US/default.txt ]; then
@@ -407,7 +407,7 @@ jobs:
             echo "Release ${TAG} already exists - uploading/replacing assets"
             gh release upload "$TAG" release-assets/*.apk release-assets/SHA256SUMS.txt --clobber
           else
-            args=(release create "$TAG" --title "Syncthing-Fork ${TAG}" --notes-file "$NOTES")
+            args=(release create "$TAG" --title "Syncthing ${TAG}" --notes-file "$NOTES")
             if [ "$PRERELEASE" = "true" ]; then
               args+=(--prerelease)
             fi

@@ -40,6 +40,20 @@ if comp.NeedBytes == 0 && comp.NeedItems > 0 && comp.NeedDeletes > 0 {
 git -C syncthing/src/github.com/syncthing/syncthing apply --check "$PWD/patches/fix-completion-95.patch"
 ```
 
+## Идентификатор и название приложения
+
+Форк — отдельное приложение:
+
+- `applicationId` = `com.github.freefelt.syncthing` (`app/build.gradle.kts`);
+- отображаемое имя = `Syncthing` (ресурс `app_name`, во всех локалях);
+- debug-сборка получает package id `com.github.freefelt.syncthing.debug`.
+
+Пакет больше не совпадает с апстримовым, поэтому форк можно устанавливать рядом
+с апстримом. Настройки Syncthing при этом не переносятся: у нового пакета свой
+приватный каталог (используйте экспорт/импорт конфигурации или настройте
+заново). Пути `Android/media/<package>` для Syncthing Camera тоже изменятся
+вместе с package id.
+
 ## 1. GitHub Secrets для подписи
 
 Откройте **Settings → Secrets and variables → Actions → New repository secret**
@@ -49,7 +63,7 @@ git -C syncthing/src/github.com/syncthing/syncthing apply --check "$PWD/patches/
 | --- | --- |
 | `KEYSTORE_BASE64` | Ваш release-keystore (`.jks`), закодированный в base64 **в одну строку**. |
 | `KEYSTORE_PASSWORD` | Пароль хранилища keystore (`-storepass`). |
-| `KEY_ALIAS` | Alias ключа внутри keystore (в примере ниже `Syncthing-Fork`). |
+| `KEY_ALIAS` | Alias ключа внутри keystore (в примере ниже `Syncthing`). |
 | `KEY_PASSWORD` | Пароль ключа (`-keypass`). Может совпадать с `KEYSTORE_PASSWORD`. |
 
 Это имена, которые использует `build-fork.yml` (апстримовые
@@ -63,11 +77,11 @@ git -C syncthing/src/github.com/syncthing/syncthing apply --check "$PWD/patches/
 #    без этого keystore новые версии приложения не установятся поверх старых.
 keytool -genkeypair -v -storetype JKS \
   -keystore syncthing-fork-release.jks \
-  -alias Syncthing-Fork \
+  -alias Syncthing \
   -keyalg RSA -keysize 4096 -validity 10000 \
   -storepass 'CHANGE_ME_PASSWORD' \
   -keypass 'CHANGE_ME_PASSWORD' \
-  -dname 'CN=freefelt syncthing-fork'
+  -dname 'CN=freefelt syncthing'
 
 # 2) Получить base64 в одну строку и сразу положить в буфер обмена macOS
 base64 -i syncthing-fork-release.jks | tr -d '\n' | pbcopy
@@ -75,13 +89,13 @@ base64 -i syncthing-fork-release.jks | tr -d '\n' | pbcopy
 # 3) (необязательно) если установлен GitHub CLI и выполнен gh auth login:
 base64 -i syncthing-fork-release.jks | tr -d '\n' | gh secret set KEYSTORE_BASE64
 gh secret set KEYSTORE_PASSWORD --body 'CHANGE_ME_PASSWORD'
-gh secret set KEY_ALIAS --body 'Syncthing-Fork'
+gh secret set KEY_ALIAS --body 'Syncthing'
 gh secret set KEY_PASSWORD --body 'CHANGE_ME_PASSWORD'
 ```
 
 Для Linux замените `base64 -i` на `base64 -w0`. После генерации:
 `KEYSTORE_BASE64` — содержимое буфера обмена, `KEYSTORE_PASSWORD` и
-`KEY_PASSWORD` — пароли из команды, `KEY_ALIAS` — `Syncthing-Fork`.
+`KEY_PASSWORD` — пароли из команды, `KEY_ALIAS` — `Syncthing`.
 
 > **Не коммитьте `.jks` в репозиторий.** Держите резервную копию keystore и
 > паролей: если потерять ключ подписи, уже установленное приложение нельзя
@@ -169,25 +183,25 @@ GitHub). Поэтому `sync-upstream.yml` после пуша явно выз�
 
 - **App source URL:** `https://github.com/freefelt/syncthing-android`
   (источник — GitHub Releases).
-- **Package ID приложения:** `com.github.catfriend1.syncthingfork` (тот же, что у
-  апстрима).
+- **Package ID приложения:** `com.github.freefelt.syncthing`.
 - **Include prereleases:** включите, если хотите получать `-rc.` релизы
   (последний апстрим-тег `v2.2.1.0-rc.1` помечен как prerelease). Без этой
   опции Obtainium увидит только стабильные релизы, например `v2.2.0.2`.
 - **APK filter regex:** можно оставить пустым (подойдёт universal APK
-  `com.github.catfriend1.syncthingfork_release_v<версия>.apk`) или указать
+  `com.github.freefelt.syncthing_release_v<версия>.apk`) или указать
   `arm64-v8a` для телефонов на arm64 — тогда будет скачиваться меньший
   `..._arm64-v8a.apk`. Имена ассетов совпадают с апстримовыми.
 - **Verify latest tag / проверка хэша:** можно включить `verifyLatestTag`; файл
   `SHA256SUMS.txt` прикладывается к каждому Release.
 
-> **Важно про подпись.** APK форка подписаны **вашим** keystore, а не ключом
-> `researchxxl`. Пакет тот же, поэтому установить форк поверх уже
-> установленного апстрима без удаления нельзя: Android откажет из-за
-> несовпадения подписи. Сделайте резервную копию настроек Syncthing, удалите
-> старую версию (установка с удалением удалит данные приложения) и установите
-> APK из первого Release форка. Дальше обновления через Obtainium будут
-> подхватываться, пока вы используете тот же keystore.
+> **Про установку.** Пакет `com.github.freefelt.syncthing` отличается от пакета
+> апстрима, а подпись — свой keystore. Форк ставится отдельным приложением и
+> не конфликтует с установленным апстримом. Но данные приложения не
+> переносятся: у нового пакета свой приватный каталог. При первом запуске
+> импортируйте конфигурацию через экспорт/импорт настроек или настройте
+> Syncthing заново; сами синхронизируемые папки на диске остаются на месте.
+> Дальше обновления через Obtainium подхватываются, пока используется тот же
+> keystore.
 
 ## 4. Если апстрим изменил код `Completion`
 
