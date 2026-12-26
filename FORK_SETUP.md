@@ -111,9 +111,13 @@ gh secret set KEY_PASSWORD --body 'CHANGE_ME_PASSWORD'
 
 | Событие | Что делает |
 | --- | --- |
-| `push` в `main` | Собирает и подписывает APK, загружает их как artifact. GitHub Release **не** создаётся. |
 | `push` тега `v*` | Собирает, подписывает и создаёт/обновляет GitHub Release с тем же тегом. |
 | `workflow_dispatch` | Собирает выбранный ref. Если указать input `tag` — дополнительно публикует Release для этого тега. |
+
+Обычный `push` в `main` сборку не запускает. Унаследованный `Build App`
+(debug) тоже переведён в ручной режим (`workflow_dispatch`). Проверочная сборка
+`main` запускается только из `Sync Upstream` после того, как он действительно
+обновил `main` из апстрима.
 
 Внутри build job'а: checkout с `submodules: recursive` → применение
 `patches/fix-completion-95.patch` к сабмодулю → установка Python/Java/Go/NDK →
@@ -135,7 +139,7 @@ workflow сначала делает checkout дерева тега (чтобы 
   `Syncthing` и замену `Syncthing-Fork` → `Syncthing` в `strings.xml`.
 
 Остальные файлы тега не подменяются версиями из `main`, поэтому version name и
-version code остаются от тега. Для `push` в `main` и для тегов, созданных
+version code остаются от тега. Для сборки из `main` (`workflow_dispatch` без `tag`) и для тегов, созданных
 непосредственно в форке, всё это уже на месте и шаг ничего не делает.
 
 Кэш нативных библиотек учитывает SHA-256 патча, поэтому непропатченные
@@ -182,7 +186,7 @@ GitHub). Поэтому `sync-upstream.yml` после пуша явно выз�
    если для тега ещё нет Release. (Если теги уже были запушены, а секреты
    добавлены позже, следующий запуск sync повторит dispatch.)
 
-Пробный push в `main` до добавления секретов завершит job `Prepare` ошибкой
+Запуск workflow до добавления секретов завершит job `Prepare` ошибкой
 `Missing GitHub Actions secret: …` — это ожидаемо, после добавления секретов
 перезапустите workflow.
 

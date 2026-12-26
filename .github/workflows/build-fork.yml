@@ -2,9 +2,10 @@ name: Build Fork Release
 
 # Builds and signs the fork's Release APKs.
 #
-#   push to main      -> signed build uploaded as a workflow artifact (no GitHub Release)
 #   push of a v* tag  -> signed build uploaded as a workflow artifact + GitHub Release for that tag
 #   workflow_dispatch -> build the selected ref; with the `tag` input, also publish a Release
+#
+# Ordinary pushes to main do not start a build.
 #
 # Release signing secrets (Settings -> Secrets and variables -> Actions):
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
@@ -15,8 +16,6 @@ name: Build Fork Release
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:

@@ -1,13 +1,13 @@
 name: Build App
 
+# Upstream debug-build workflow. Automatic runs (push/pull_request) are disabled
+# in this fork: builds are handled by build-fork.yml. This workflow remains
+# available for manual debug builds only.
+
 permissions:
   contents: read
 
 on:
-  pull_request:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
