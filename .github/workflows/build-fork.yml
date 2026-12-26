@@ -129,19 +129,57 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # Upstream tags are commits from the upstream repository, so their tree does
-      # not contain patches/ from fork main. Take the fork patch from fork main.
-      # (A tag created directly in this fork already contains it and is left as is.)
-      - name: Overlay fork patch onto an upstream tag checkout
+      # Upstream tags point to upstream commits: their tree contains neither
+      # patches/ nor the fork's renamed application id/app name. Apply those
+      # fork customizations to the checked-out tag tree. The Syncthing
+      # completion patch is taken from fork main; the identity rename is
+      # re-applied to the tag's own files so tag builds keep the tag's version.
+      # (A tag created directly in this fork already contains everything.)
+      - name: Apply fork customizations to an upstream tag checkout
         run: |
           set -euo pipefail
           if [ -f "$PATCH_FILE" ]; then
-            echo "Patch file is already present in the checked out ref."
+            echo "Fork files are already present in the checked out ref."
             exit 0
           fi
-          echo "Upstream tag does not contain fork files - taking the patch from fork main."
+          echo "Upstream tag does not contain fork files - applying fork customizations."
           git fetch --no-tags origin main
           git checkout FETCH_HEAD -- "$PATCH_FILE"
+
+          python3 - <<'PY'
+          import glob
+          import re
+          from pathlib import Path
+
+          gradle = Path("app/build.gradle.kts")
+          text, count = re.subn(
+              r'applicationId = "[^"]*"',
+              'applicationId = "com.github.freefelt.syncthing"',
+              gradle.read_text(),
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("applicationId not found in app/build.gradle.kts")
+          gradle.write_text(text)
+
+          for name in glob.glob("app/src/main/res/values*/strings.xml"):
+              path = Path(name)
+              text = path.read_text()
+              text = re.sub(
+                  r'(<string name="app_name">).*?(</string>)',
+                  r'\1Syncthing\2',
+                  text,
+              )
+              text = text.replace("Syncthing-Fork", "Syncthing")
+              text = text.replace(
+                  "https://github.com/researchxxl/syncthing-android",
+                  "https://github.com/freefelt/syncthing-android",
+              )
+              path.write_text(text)
+
+          print("Applied fork applicationId and app name to the tag tree.")
+          PY
+
           git status --short
 
       # The Syncthing submodule lives at syncthing/src/github.com/syncthing/syncthing.
