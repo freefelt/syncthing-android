@@ -1,4 +1,4 @@
-# Syncthing — Android fork
+# Syncthing for Android
 
 [![Build Fork Release](https://github.com/freefelt/syncthing-android/actions/workflows/build-fork.yml/badge.svg?branch=main)](https://github.com/freefelt/syncthing-android/actions/workflows/build-fork.yml)
 [![Sync Upstream](https://github.com/freefelt/syncthing-android/actions/workflows/sync-upstream.yml/badge.svg?branch=main)](https://github.com/freefelt/syncthing-android/actions/workflows/sync-upstream.yml)
@@ -10,8 +10,9 @@ This is a fork of [researchxxl/syncthing-android](https://github.com/researchxxl
 
 ## What is different in this fork
 
+> **Main difference — Completion fix.** The Syncthing core is patched so that `Completion` stays at `100%` when only pending deletes remain (`needBytes == 0`, `needItems == 0`, `needDeletes > 0`, for example with `ignoreDelete`). See [`patches/fix-completion-95.patch`](patches/fix-completion-95.patch).
+
 - **New app identity.** The app is called **Syncthing** and uses the application ID `com.github.freefelt.syncthing` (the debug build uses `com.github.freefelt.syncthing.debug`). It can be installed alongside upstream Syncthing-Fork (`com.github.catfriend1.syncthingfork`), but app-private data is not shared: use export/import to move settings. The APKs are signed with this fork's own key, not the upstream key.
-- **Completion fix.** The Syncthing core is patched so that `Completion` stays at `100%` when only pending deletes remain (`needBytes == 0`, `needItems == 0`, `needDeletes > 0`, for example with `ignoreDelete`). See [`patches/fix-completion-95.patch`](patches/fix-completion-95.patch).
 - **Signed releases from GitHub Actions.** [`.github/workflows/build-fork.yml`](.github/workflows/build-fork.yml) applies the patch before `buildNative`, builds the Release APKs, signs them with the fork's keystore and publishes a GitHub Release for every `v*` tag (and for manual runs with a `tag` input). A push to `main` builds a signed artifact without creating a Release.
 - **Automatic upstream sync.** [`.github/workflows/sync-upstream.yml`](.github/workflows/sync-upstream.yml) merges `researchxxl/syncthing-android:main` every day at 04:00 UTC, syncs upstream tags, verifies that the patch still applies and queues fork builds. Fork-owned files are never overwritten; if the patch stops applying, nothing is pushed and an issue is opened.
 - **Distribution.** This fork is published only through GitHub Releases. It is not on F-Droid or Google Play, and translations are inherited from upstream.
