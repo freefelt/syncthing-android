@@ -10,8 +10,8 @@ where adb >NUL: 2>&1 || (echo [ERROR] adb is missing. Please install it first. S
 echo [INFO] Looking for app [%PACKAGE_NAME%]
 SET PID=
 FOR /F "delims=" %%I IN ('adb shell pidof %PACKAGE_NAME%') DO SET PID=--pid=%%I
-IF NOT DEFINED PID echo [ERROR] Syncthing-Fork DEBUG is NOT installed or NOT running. & FOR /F "delims=" %%I IN ('adb shell pidof %PACKAGE_NAME:.debug=%') DO SET PID=--pid=%%I
-IF NOT DEFINED PID echo [ERROR] Syncthing-Fork RELEASE is NOT installed or NOT running.
+IF NOT DEFINED PID echo [ERROR] Syncthing DEBUG is NOT installed or NOT running. & FOR /F "delims=" %%I IN ('adb shell pidof %PACKAGE_NAME:.debug=%') DO SET PID=--pid=%%I
+IF NOT DEFINED PID echo [ERROR] Syncthing RELEASE is NOT installed or NOT running.
 ::
 IF DEFINED PID echo [INFO] Found %PID%
 timeout /nobreak 2 >NUL:

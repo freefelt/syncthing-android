@@ -3,7 +3,7 @@
 For general discussion and troubleshooting not special to Android, please use the [Support
 Forum](https://forum.syncthing.net/). For actionable Android related bug reports and feature
 requests, please file issues in the [GitHub Issue
-Tracker](https://github.com/researchxxl/syncthing-android/issues), using one of the
+Tracker](https://github.com/freefelt/syncthing-android/issues), using one of the
 provided templates.
 
 :warning: Do not submit AI generated issues or comments. Report any details
@@ -20,7 +20,7 @@ latest info on Weblate.
 
 ## Contributing Documentation
 
-Updates to the [documentation site](https://github.com/researchxxl/syncthing-android/tree/main/wiki) can be
+Updates to the [documentation site](https://github.com/freefelt/syncthing-android/tree/main/wiki) can be
 made as pull requests.
 
 ## Contributing Code
@@ -39,7 +39,7 @@ you.
 
 ### The Developer Certificate of Origin (DCO)
 
-The Syncthing-Fork project requires the Developer Certificate of Origin (DCO)
+The Syncthing project requires the Developer Certificate of Origin (DCO)
 sign-off on pull requests (PRs). This means that all commit messages must
 contain a signature line to indicate that the developer accepts the DCO.
 
@@ -101,7 +101,7 @@ author.
   be in lower case.
 
 - We use a scope description in the commit message subject. This is the
-  component of Syncthing-Fork that the commit affects. For example, `deps`,
+  component of Syncthing that the commit affects. For example, `deps`,
   `onboarding`, `RestApi`, `SyncthingService`, etc. If the commit doesn't
   affect a specific component, such as for changes to the build system or
   documentation, the scope should be omitted. The same goes for changes that

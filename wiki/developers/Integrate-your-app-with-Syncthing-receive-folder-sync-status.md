@@ -2,19 +2,19 @@
 
 ### Receive notification after a folder completed its sync progress
 
-You can receive the folder sync complete event from Syncthing-Fork by using a BroadcastReceiver to subscribe.
+You can receive the folder sync complete event from Syncthing by using a BroadcastReceiver to subscribe.
 
 Prerequisites:
 - Declare our permission in your "AndroidManifest.xml"
 ```
-<uses-permission android:name="com.github.catfriend1.syncthingfork.permission.RECEIVE_SYNC_STATUS" />
+<uses-permission android:name="com.github.freefelt.syncthing.permission.RECEIVE_SYNC_STATUS" />
 ```
 
 - Add a receiver to your "AndroidManifest.xml"
 ```
 <receiver android:name=".SyncStatusReceiver" android:exported="true">
     <intent-filter>
-        <action android:name="com.github.catfriend1.syncthingfork.ACTION_NOTIFY_FOLDER_SYNC_COMPLETE" />
+        <action android:name="com.github.freefelt.syncthing.ACTION_NOTIFY_FOLDER_SYNC_COMPLETE" />
     </intent-filter>
 </receiver>
 ```
@@ -33,7 +33,7 @@ public class SyncStatusReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
-        if ("com.github.catfriend1.syncthingfork.ACTION_NOTIFY_FOLDER_SYNC_COMPLETE".equals(action)) {
+        if ("com.github.freefelt.syncthing.ACTION_NOTIFY_FOLDER_SYNC_COMPLETE".equals(action)) {
             Log.d("SyncStatusReceiver", "Received broadcast");
             Log.d("SyncStatusReceiver", "deviceId: " + intent.getStringExtra("deviceId"));
             Log.d("SyncStatusReceiver", "folderId: " + intent.getStringExtra("folderId"));
@@ -54,7 +54,7 @@ cd "scripts/debug/SyncthingReceiverTestApp/"
 ./gradlew assembleDebug
 ```
 
-- Start test app and follow the logcat while Syncthing-Fork is running and about to complete a folder sync progress.
+- Start test app and follow the logcat while Syncthing is running and about to complete a folder sync progress.
 ```
 # adb logcat v:* * | grep 'SyncStatusReceiver'
 05-12 23:59:37.143 D setRemoteCompletionInfo: Completed folder=[android_sdk_built_for_x86_64_u3dz-photos]

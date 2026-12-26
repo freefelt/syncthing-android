@@ -1,52 +1,41 @@
-# Syncthing-Fork - A Syncthing Wrapper for Android
+# Syncthing — Android fork
 
+[![Build Fork Release](https://github.com/freefelt/syncthing-android/actions/workflows/build-fork.yml/badge.svg?branch=main)](https://github.com/freefelt/syncthing-android/actions/workflows/build-fork.yml)
+[![Sync Upstream](https://github.com/freefelt/syncthing-android/actions/workflows/sync-upstream.yml/badge.svg?branch=main)](https://github.com/freefelt/syncthing-android/actions/workflows/sync-upstream.yml)
+[![GitHub release](https://img.shields.io/github/v/release/freefelt/syncthing-android?include_prereleases)](https://github.com/freefelt/syncthing-android/releases)
 [![License: MPLv2](https://img.shields.io/badge/License-MPLv2-blue.svg)](https://opensource.org/licenses/MPL-2.0)
-<a href="https://github.com/researchxxl/syncthing-android/releases/latest" alt="GitHub release"><img src="https://img.shields.io/github/v/release/researchxxl/syncthing-android" /></a>
-<a href="https://tooomm.github.io/github-release-stats/?username=researchxxl&repository=syncthing-android" alt="GitHub Stats"><img src="https://img.shields.io/github/downloads/researchxxl/syncthing-android/total.svg" /></a>
-<a href="https://f-droid.org/packages/com.github.catfriend1.syncthingfork" alt="F-Droid release"><img src="https://img.shields.io/f-droid/v/com.github.catfriend1.syncthingfork.svg" /></a>
-<a href="https://fdroid-metrics.streamlit.app/package_details?package=com.github.catfriend1.syncthingfork"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fkitswas%2Ffdroid-metrics-dashboard%2Fraw%2Frefs%2Fheads%2Fmain%2Fprocessed%2Fmonthly%2Fcom.github.catfriend1.syncthingfork.json&query=%24.total_downloads&style=for-the-badge&logo=fdroid&label=F-Droid%20%F0%9F%93%A5%20last%20month" height="22" /></a>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.github.catfriend1.syncthingfork%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fresearchxxl%2Fsyncthing-android%22%2C%22author%22%3A%22researchxxl%22%2C%22name%22%3A%22Syncthing-Fork%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22com.github.catfriend1.syncthingfork%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="22"></a>
-<a href="https://hosted.weblate.org/projects/syncthing-fork/app/"><img src="https://hosted.weblate.org/widget/syncthing-fork/app/svg-badge.svg" alt="Translation status" /></a>
-[![Build App](https://github.com/researchxxl/syncthing-android/actions/workflows/build-app.yaml/badge.svg)](https://github.com/researchxxl/syncthing-android/actions/workflows/build-app.yaml)
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.github.freefelt.syncthing%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffreefelt%2Fsyncthing-android%22%2C%22author%22%3A%22freefelt%22%2C%22name%22%3A%22Syncthing%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22com.github.freefelt.syncthing%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="22"></a>
 
-A wrapper of [Syncthing](https://github.com/syncthing/syncthing) for Android. Head to the "releases" section or F-Droid for builds. Please seek help on the forum and/or social media apps first before creating issues on the tracker.
+This is a fork of [researchxxl/syncthing-android](https://github.com/researchxxl/syncthing-android), an Android wrapper for [Syncthing](https://github.com/syncthing/syncthing). The upstream project is itself a continuation of the archived [syncthing/syncthing-android](https://github.com/syncthing/syncthing-android).
 
-<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/1.png" alt="screenshot 1" width="200" /> · <img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/2.png" alt="screenshot 2" width="200" /> · <img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/4.png" alt="screenshot 3" width="200" />
+## What is different in this fork
 
-## Switching from the deprecated official version
+- **New app identity.** The app is called **Syncthing** and uses the application ID `com.github.freefelt.syncthing` (the debug build uses `com.github.freefelt.syncthing.debug`). It can be installed alongside upstream Syncthing-Fork (`com.github.catfriend1.syncthingfork`), but app-private data is not shared: use export/import to move settings. The APKs are signed with this fork's own key, not the upstream key.
+- **Completion fix.** The Syncthing core is patched so that `Completion` stays at `100%` when only pending deletes remain (`needBytes == 0`, `needItems == 0`, `needDeletes > 0`, for example with `ignoreDelete`). See [`patches/fix-completion-95.patch`](patches/fix-completion-95.patch).
+- **Signed releases from GitHub Actions.** [`.github/workflows/build-fork.yml`](.github/workflows/build-fork.yml) applies the patch before `buildNative`, builds the Release APKs, signs them with the fork's keystore and publishes a GitHub Release for every `v*` tag (and for manual runs with a `tag` input). A push to `main` builds a signed artifact without creating a Release.
+- **Automatic upstream sync.** [`.github/workflows/sync-upstream.yml`](.github/workflows/sync-upstream.yml) merges `researchxxl/syncthing-android:main` every day at 04:00 UTC, syncs upstream tags, verifies that the patch still applies and queues fork builds. Fork-owned files are never overwritten; if the patch stops applying, nothing is pushed and an issue is opened.
+- **Distribution.** This fork is published only through GitHub Releases. It is not on F-Droid or Google Play, and translations are inherited from upstream.
 
-Switching is easier than you may think! See our [wiki article](wiki/migration/Switching-from-the-deprecated-official-version.md) for detailed instructions.
+Setup details (GitHub Secrets, keystore, Obtainium, maintainer notes) are in [`FORK_SETUP.md`](FORK_SETUP.md).
 
-## Wiki and Useful Articles
+## Install
 
-Our knowledge base is published [here](wiki#readme).
+Download the latest signed APK from [Releases](https://github.com/freefelt/syncthing-android/releases): use the universal APK or the `arm64-v8a` build for an ARM64 phone. The package ID is `com.github.freefelt.syncthing`; Obtainium can follow this repository's releases. Enable pre-releases there if you want `-rc.` builds.
 
-## Building and Development Notes
+## Build
 
-See [detailed info](wiki/developers/Building-and-Development.md).
+The fork is built automatically by GitHub Actions, no local Android toolchain is required. The workflow checks out the selected ref with submodules, applies the completion patch to the Syncthing core, runs `./gradlew --no-daemon buildNative lintRelease assembleRelease`, signs the APKs and uploads them. Required secrets and the full setup guide are in [`FORK_SETUP.md`](FORK_SETUP.md).
 
-## Acknowledgments
+For a local development build see the upstream [Building and Development](wiki/developers/Building-and-Development.md) notes; the only extra step is applying [`patches/fix-completion-95.patch`](patches/fix-completion-95.patch) to the submodule before running Gradle.
 
-This project was forked from [syncthing/syncthing-android](https://github.com/syncthing/syncthing-android).
+## Original documentation
 
-Special thanks to the former maintainers:
+- [researchxxl/syncthing-android](https://github.com/researchxxl/syncthing-android)
+- [Upstream wiki](https://github.com/researchxxl/syncthing-android/tree/main/wiki)
+- [syncthing/syncthing-android (archived)](https://github.com/syncthing/syncthing-android)
+- [Syncthing core](https://github.com/syncthing/syncthing) and [Syncthing documentation](https://docs.syncthing.net/)
+- [This fork's wiki](wiki#readme) (inherited from upstream), [privacy policy](privacy-policy.md) and [license](LICENSE)
 
-- [Catfriend1](https://github.com/Catfriend1)
-- [imsodin](https://github.com/imsodin)
-- [nutomic](https://github.com/nutomic)
+## Credits
 
-## Privacy Policy
-
-See our document on privacy: [privacy-policy.md](privacy-policy.md).
-
-## License
-
-The project is licensed under [MPLv2](LICENSE).
-
-## Third-party Community Projects
-
-They extend use cases of our app or depend on our app. You might be curious to check their readme.
-
-- [DecSync CC](https://f-droid.org/packages/org.decsync.cc/) - "Sync contacts, calendars and tasks without a server using DecSync"
-- [Flym DecSync](https://f-droid.org/packages/org.decsync.flym/) - "Sync RSS without a server using DecSync"
-- [SleepSync](https://github.com/Baggio94/SleepSync) - "Pause Syncthing-Fork when your Android device sleeps and automatically resume it when the screen wakes."
+The Android wrapper was originally created and maintained by [Catfriend1](https://github.com/Catfriend1), [imsodin](https://github.com/imsodin) and [nutomic](https://github.com/nutomic), and is now maintained upstream by [researchxxl](https://github.com/researchxxl). This fork only adds the changes listed above. Licensed under [MPLv2](LICENSE).

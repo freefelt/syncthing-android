@@ -124,12 +124,19 @@ gh secret set KEY_PASSWORD --body 'CHANGE_ME_PASSWORD'
 `SHA256SUMS.txt`; теги с `-rc`/`-beta`/`-alpha` помечаются как prerelease.
 
 Теги, пришедшие из апстрима, указывают на коммиты апстрима, в дереве которых
-нет папки `patches/` форка. Поэтому при сборке тега workflow сначала делает
-checkout дерева тега (чтобы версия кода точно соответствовала тегу), а затем
-подкладывает `patches/fix-completion-95.patch` из `main` форка командой
-`git checkout FETCH_HEAD -- patches/fix-completion-95.patch`. Для `push` в
-`main` и для тегов, созданных непосредственно в форке, файл уже на месте и
-шаг ничего не делает.
+нет ни папки `patches/`, ни переименования приложения. Поэтому при сборке тега
+workflow сначала делает checkout дерева тега (чтобы версия кода точно
+соответствовала тегу), а затем:
+
+- подкладывает `patches/fix-completion-95.patch` из `main` форка командой
+  `git checkout FETCH_HEAD -- patches/fix-completion-95.patch`;
+- заново применяет к файлам тега переименование: `applicationId`
+  `com.github.freefelt.syncthing` в `app/build.gradle.kts`, `app_name`
+  `Syncthing` и замену `Syncthing-Fork` → `Syncthing` в `strings.xml`.
+
+Остальные файлы тега не подменяются версиями из `main`, поэтому version name и
+version code остаются от тега. Для `push` в `main` и для тегов, созданных
+непосредственно в форке, всё это уже на месте и шаг ничего не делает.
 
 Кэш нативных библиотек учитывает SHA-256 патча, поэтому непропатченные
 библиотеки (например, из debug-сборки апстрима) не могут быть переиспользованы
