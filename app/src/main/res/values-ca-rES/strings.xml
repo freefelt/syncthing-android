@@ -569,10 +569,10 @@
     <string name="devices_list_empty">No hi ha cap dispositiu configurat. Toca per afegir un dispositiu nou.</string>
     <string name="clear_stversions_done">S\'han esborrat correctament les carpetes .stversions.</string>
     <string name="syncthing_active_details">En execució: %1$s</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Sincronització: %1$d%% completa, %2$d dispositiu en línia</item>
-        <item quantity="many">Sincronització: %1$d%% completat, %2$d dispositius en línia</item>
-        <item quantity="other">Sincronització: %1$d%% completat, %2$d dispositius en línia</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="ignore_doze_permission_desc">És possible que Android aturi la sincronització al cap d\'un temps. Per evitar-ho, desactiveu l\'optimització de la bateria. Alguns dispositius tenen preinstal·lades aplicacions addicionals que eliminen tasques. També hauríeu d\'afegir Syncthing a la seva llista blanca.</string>
     <string name="folders">Carpetes</string>
@@ -661,10 +661,10 @@
     <string name="notification_permission_desc">Necessari per mostrar notificacions sobre noves connexions de dispositius, sol·licituds per compartir carpetes i per mantenir el servei actiu i connectat.</string>
     <string name="sleep_interval_minutes_title">Durada de l\'interval de pausa de sincronització</string>
     <string name="reason_mobile_data_disallowed">Syncthing no està configurat per executar-se amb una connexió de dades mòbil.</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d dispositiu en línia i actualitzat</item>
-        <item quantity="many">%1$d dispositius en línia i actualitzats</item>
-        <item quantity="other">%1$d dispositius en línia i actualitzats</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="share_log_file_missing">Falta el fitxer de registre que es vol compartir.</string>
     <string name="share_log_file">Comparteix el fitxer de registre</string>

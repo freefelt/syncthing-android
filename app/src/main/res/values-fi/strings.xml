@@ -429,9 +429,9 @@
     <string name="untrusted_device">Ei-luotettu laite</string>
     <string name="device_name_required">Laitteen nimi ei voi olla tyhjä</string>
     <string name="folders">Kansiot</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Synkronointi: %1$d %% valmis, %2$d laite verkossa</item>
-        <item quantity="other">Synkronointi: %1$d %% valmis, %2$d laitetta verkossa</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="device_syncing_percent_bytes">Synkronoidaan (%1$d %%, %2$s)</string>
 </resources>

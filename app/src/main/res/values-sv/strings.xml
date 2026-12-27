@@ -638,13 +638,13 @@
     <string name="config_export_failed">Konfigurationsexporten misslyckades. Gå till Inställningar-Felsökning-Öppna logg för att se detaljer.</string>
     <string name="verbose_log_title">Utförlig logg</string>
     <string name="download_support_bundle_in_progress">Förbereder hämtning av supportpaket …</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d enhet uppkopplad och uppdaterad</item>
-        <item quantity="other">%1$d enheter uppkopplade och uppdaterade</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Synkronisering: %1$d%% klar, %2$d enhet uppkopplad</item>
-        <item quantity="other">Synkronisering: %1$d%% klar, %2$d enheter uppkopplade</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="config_read_failed">Det gick inte att läsa konfigurationen. Överväg att säkerhetskopiera data från dina synkroniseringsmappar, rensa sedan appens data från Android-inställningarna och starta den igen.</string>
     <string name="default_android_camera_folder_label">Android kamera</string>

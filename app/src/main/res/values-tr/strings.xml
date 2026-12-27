@@ -293,9 +293,9 @@
     <string name="download_support_bundle_title">Destek Paketini İndir</string>
     <string name="clean_out_after">Şundan sonra temizle</string>
     <string name="reason_force_start">Çalıştırma koşullarından bağımsız olarak Syncthing\'i başlamaya zorladığınızdan çalışıyor.</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Eşitleniyor: %%%1$d tamamlandı, %2$d cihaz çevrimiçi</item>
-        <item quantity="other">Eşitleniyor: %%%1$d tamamlandı, %2$d cihaz çevrimiçi</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="undo_ignored_devices_folders_question">Bu, cihazları ve klasörleri yoksayan önceki kararları geri alacak. Devam edilsin mi?</string>
     <string name="pull_order_type_newestFirst_description">Dosyaları değişiklik zamanına göre sıralanmış çekin. Sırasıyla önce en yeni olan.</string>
@@ -309,9 +309,9 @@
     <string name="run_in_flight_mode_title">Ağ bağlantısı olmadan çalıştır</string>
     <string name="use_proxy">Proksi aracılığıyla bağlan</string>
     <string name="security_notice">Güvenlik Bildirimi</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d cihaz çevrimiçi ve güncel</item>
-        <item quantity="other">%1$d cihaz çevrimiçi ve güncel</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="category_backup">İçe ve Dışa aktar</string>
     <string name="category_syncthing_options_summary">Bu menü yalnızca Syncthing çalışıyorsa kullanılabilir.</string>

@@ -161,6 +161,22 @@ jobs:
               raise SystemExit("applicationId not found in app/build.gradle.kts")
           gradle.write_text(text)
 
+          def rewrite_plural(text, old_name, new_name, new_text):
+              pattern = re.compile(
+                  r'<plurals name="' + re.escape(old_name) + r'">.*?</plurals>',
+                  re.DOTALL,
+              )
+
+              def repl(match):
+                  quantities = re.findall(r'quantity="([^"]+)"', match.group(0))
+                  items = "".join(
+                      '        <item quantity="' + quantity + '">' + new_text + "</item>\n"
+                      for quantity in quantities
+                  )
+                  return '<plurals name="' + new_name + '">\n' + items + "    </plurals>"
+
+              return pattern.sub(repl, text)
+
           for name in glob.glob("app/src/main/res/values*/strings.xml"):
               path = Path(name)
               text = path.read_text()
@@ -174,8 +190,18 @@ jobs:
                   "https://github.com/researchxxl/syncthing-android",
                   "https://github.com/freefelt/syncthing-android",
               )
-              text = text.replace("%1$d device online and up to date", "All up to date")
-              text = text.replace("%1$d devices online and up to date", "All up to date")
+              text = rewrite_plural(
+                  text,
+                  "device_online_up_to_date",
+                  "syncthing_active_up_to_date",
+                  "All up to date",
+              )
+              text = rewrite_plural(
+                  text,
+                  "syncthing_active_syncing_device_online",
+                  "syncthing_active_syncing",
+                  "Syncing: %1$d%% complete",
+              )
               path.write_text(text)
 
           print("Applied fork applicationId and app name to the tag tree.")

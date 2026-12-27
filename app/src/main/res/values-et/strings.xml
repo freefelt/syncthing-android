@@ -57,13 +57,13 @@
         <item quantity="one">%d minut</item>
         <item quantity="other">%d minutit</item>
     </plurals>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d seade on võrgus ja uuendatud</item>
-        <item quantity="other">%1$d seadet on võrgus ja uuendatud</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Sünkroonimine: %1$d%% valmis, %2$d seade võrgus</item>
-        <item quantity="other">Sünkroonimine: %1$d%% valmis, %2$d seadet võrgus</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <plurals name="copy_success_partially">
         <item quantity="one">%1$d fail on kopeeritud „%2$s“ kausta, %3$d on juba olemas</item>

@@ -609,10 +609,10 @@
     <string name="reason_on_mobile_data">Syncthing est autorisé à fonctionner sur les données mobiles.</string>
     <string name="reason_not_nonroaming_mobile_data">Syncthing ne fonctionne pas car vous lui avez interdit l\'usage des connexions itinérantes.</string>
     <string name="reason_not_nonmetered_wifi">Syncthing ne fonctionne pas car vous avez interdit les connexions WiFi avec quota.</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Synchronise : %1$d%% complet ,%2$d appareil connecté</item>
-        <item quantity="many">Synchronise : %1$d%% complets ,%2$d appareils connectés</item>
-        <item quantity="other">Synchronise : %1$d%% complets ,%2$d appareils connectés</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="notification_crash_text">Cliquer pour les journaux (%1$s)</string>
     <string name="state_error_message">Erreur (%1$s)</string>
@@ -628,10 +628,10 @@
     <string name="qs_schedule_label">Exécuter pendant 5 minutes</string>
     <string name="override_changes">Écraser les changements distants</string>
     <string name="pull_order_type_random_description">Reçoit les fichiers aléatoirement.</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d appareil connecté et à jour</item>
-        <item quantity="many">%1$d appareils connectés et à jour</item>
-        <item quantity="other">%1$d appareils connectés et à jour</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="web_page_loading">Chargement : \n%1$s …</string>
     <string name="sleep_interval_minutes_title">Durée de l\'intervalle de suspension de la synchronisation</string>

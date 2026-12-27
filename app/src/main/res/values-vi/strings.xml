@@ -539,11 +539,11 @@
     <string name="syncthing_active">Syncthing đang chạy</string>
     <string name="syncthing_active_details">Syncthing đang chạy: %1$s</string>
     <string name="no_remote_devices_connected">Không có thiết bị trên mạng nào được kết nối</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="other">%1$d thiết bị trực tuyến và đã cập nhật</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="other">Đang đồng bộ: %1$d%% hoàn tất, %2$d thiết bị trực tuyến</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">Syncthing đang ngủ</string>
     <string name="syncthing_terminated">Syncthing đã bị dừng</string>

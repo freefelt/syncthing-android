@@ -171,7 +171,6 @@ public class RestApi {
      */
     private LocalCompletion mLocalCompletion;
     private RemoteCompletion mRemoteCompletion;
-    private int mLastOnlineDeviceCount = 0;
     private int mLastTotalSyncCompletion = -1;
 
     private Boolean hasShutdown = false;
@@ -1519,19 +1518,15 @@ public class RestApi {
             return;
         }
 
-        int onlineDeviceCount = mRemoteCompletion.getOnlineDeviceCount();
         int totalSyncCompletion = getTotalSyncCompletion();
-        if ((onlineDeviceCount == mLastOnlineDeviceCount) &&
-                (totalSyncCompletion == mLastTotalSyncCompletion)) {
+        if (totalSyncCompletion == mLastTotalSyncCompletion) {
             return;
         }
         mNotificationHandler.updatePersistentNotification(
                 (SyncthingService) mContext,
                 false,                                              // Do not persist previous notification text.
-                onlineDeviceCount,
                 totalSyncCompletion
         );
-        mLastOnlineDeviceCount = onlineDeviceCount;
         mLastTotalSyncCompletion = totalSyncCompletion;
     }
 

@@ -553,15 +553,15 @@
     <string name="syncthing_active">En ejecución</string>
     <string name="syncthing_active_details">En ejecución: %1$s</string>
     <string name="no_remote_devices_connected">Ningún dispositivo remoto conectado</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d dispositivo en línea y actualizado</item>
-        <item quantity="many">%1$d dispositivos en línea y actualizados</item>
-        <item quantity="other">%1$d dispositivos en línea y actualizados</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Sincronizando: %1$d%% completado, %2$d dispositivo en línea</item>
-        <item quantity="many">Sincronizando: %1$d%% completado, %2$d dispositivos en línea</item>
-        <item quantity="other">Sincronizando: %1$d%% completado, %2$d dispositivos en línea</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">En reposo</string>
     <string name="syncthing_terminated">Finalizado</string>

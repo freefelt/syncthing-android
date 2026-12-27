@@ -671,15 +671,15 @@
     <string name="reason_on_nonroaming_mobile_data">O Syncthing está autorizado a executar em conexões de dados móveis sem roaming. A conexão atual não está em roaming.</string>
     <string name="reason_location_unavailable">Você ativou \"Executar em redes Wi-Fi selecionadas\" nas configurações. Os serviços de localização do Android estão desativados no momento. De acordo com as restrições do Android, o Syncthing não pode determinar o nome da rede Wi-Fi atual para saber se deve ou não ser executado. Solução: Ative a localização, dê a permissão de localização, e reconecte o Wi-Fi.</string>
     <string name="syncthing_active_details">Em execução: %1$s</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d dispositivo conectado e atualizado</item>
-        <item quantity="many">%1$d de dispositivos conectados e atualizados</item>
-        <item quantity="other">%1$d dispositivos conectados e atualizados</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Sincronização: %1$d%% concluída, %2$d dispositivo conectado</item>
-        <item quantity="many">Sincronização: %1$d%% concluída, %2$d de dispositivos conectados</item>
-        <item quantity="other">Sincronização: %1$d%% concluída, %2$d dispositivos conectados</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_terminated">Encerrado</string>
     <string name="executable_not_found">O executável fundamental \"%s\" está ausente. Verifique a compilação a saída do logcat.</string>

@@ -548,13 +548,13 @@
     <string name="syncthing_active">A Syncthing fut</string>
     <string name="syncthing_active_details">A szinkronizálás fut:%1$s</string>
     <string name="no_remote_devices_connected">Nincs távoli eszköz csatlakoztatva</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$deszköz online és naprakész</item>
-        <item quantity="other">%1$deszköz online és naprakész</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Szinkronizálás: %1$d%%teljes, %2$d eszköz online</item>
-        <item quantity="other">Szinkronizálás:%1$d%% teljes, %2$d eszköz online</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">A Syncthing alvó állapotban van</string>
     <string name="syncthing_terminated">A Syncthing leállt</string>

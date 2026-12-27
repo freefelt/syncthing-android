@@ -543,11 +543,11 @@
     <string name="syncthing_active">正在运行</string>
     <string name="syncthing_active_details">正在运行：%1$s</string>
     <string name="no_remote_devices_connected">未连接远程设备</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="other">%1$d 台设备在线且处于最新状态</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="other">正在同步：%1$d%% 已完成，%2$d 台设备在线</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">睡眠</string>
     <string name="syncthing_terminated">已终止</string>

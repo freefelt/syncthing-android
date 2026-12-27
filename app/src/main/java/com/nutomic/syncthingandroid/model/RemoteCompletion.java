@@ -283,18 +283,6 @@ public class RemoteCompletion {
         }
     }
 
-    public int getOnlineDeviceCount() {
-        synchronized(mDeviceFolderMapLock) {
-            int onlineDeviceCount = 0;
-            for (Map.Entry<Connection, HashMap<String, RemoteCompletionInfo>> device : mDeviceFolderMap.values()) {
-                if (device.getKey().connected) {
-                    onlineDeviceCount++;
-                }
-            }
-            return onlineDeviceCount;
-        }
-    }
-
     /**
      * Store remote device status for later when we need info for the UI.
      */

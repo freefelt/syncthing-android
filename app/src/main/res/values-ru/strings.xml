@@ -641,22 +641,22 @@
     <string name="no_remote_devices_connected">Нет подключенных удалённых устройств</string>
     <string name="config_file_missing">Отсутствует конфигурационный файл, необходимый для работы</string>
     <string name="webui_tcp_port_unavailable">TCP-порт WebUI %s занят. Другой сервер уже запущен?</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d устройство в сети и синхронизировано</item>
-        <item quantity="few">%1$d устройства в сети и синхронизированы</item>
-        <item quantity="many">%1$d устройств в сети, синхронизированы</item>
-        <item quantity="other">%1$d устройств в сети, синхронизированы</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="few">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="sleep_interval_minutes_title">Продолжительность приостановки синхронизации</string>
     <string name="reason_force_stop">Syncthing не работает, т.к. синхронизация принудительно остановлена пользователем.</string>
     <string name="broadcast_service_control_summary">По умолчанию: выключено. Включите, чтобы разрешить adb или сторонним приложениям, например приложениям автоматизации, давать Syncthing указания на выполнение условий запуска, принудительный запуск или принудительную остановку.</string>
     <string name="reason_not_within_time_frame_2">Включена работа по расписанию; последняя синхронизация была %s назад.</string>
     <string name="reason_not_within_time_frame_0_min">менее минуты</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Синхронизация: %1$d завершено, %2$d устройство в сети</item>
-        <item quantity="few">Синхронизация: %1$d завершено, %2$d устройства в сети</item>
-        <item quantity="many">Синхронизация: %1$d завершено, %2$d устройств в сети</item>
-        <item quantity="other">Синхронизация: %1$d завершено, %2$d устройств в сети</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="few">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="reason_run_condition_monitor_not_instantiated">RunConditionMonitor не установлено. Перезапустите приложение или сообщите об этой проблеме, если она не уходит.</string>
     <string name="executable_not_found">Основная программа «%s» отсутствует. Проверьте журналы сборки и работы.</string>

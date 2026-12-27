@@ -564,8 +564,8 @@
     <string name="reason_not_on_whitelisted_wifi">현재 WiFi 네트워크의 이름이 화이트리스트에 없어서 Syncthing이 실행되지 않습니다.</string>
     <string name="custom_wifi_ssid_whitelist_empty">화이트리스트에 등록된 WiFi SSID가 없습니다. 설정에서 WIFI SSID를 화이트리스트에 등록해주세요.</string>
     <string name="no_remote_devices_connected">연결된 무선 기기가 없음</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="other">동기화 중: %1$d%% 완료, %2$d개의 기기가 온라인 상태</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">Syncthing이 수면모드에 있음</string>
     <string name="executable_not_found">코어 실행 파일 \"%s\"가 없습니다. 빌드와 로그캣 출력을 확인하세요.</string>
@@ -596,8 +596,8 @@
     <string name="reason_location_unavailable">설정에서 \'선택한 WiFi 네트워크에서 실행\'을 활성화했습니다. 현재 Android 위치 서비스가 꺼져 있습니다. Android 제한 사항에 따라 Syncthing은 실행 여부를 결정하기 위한 현재 WiFi 네트워크 이름을 확인할 수 없습니다. 해결 방법: 위치 서비스를 켜고, 위치 권한을 부여한 후 WiFi에 다시 연결하세요.</string>
     <string name="syncthing_active_details">Syncthing이 실행 중입니다: %1$s</string>
     <string name="reason_on_flight_mode">비행기 모드가 활성화되었을 때 Syncthing이 실행되도록 설정했기 때문에 Syncthing이 실행 중입니다.</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="other">%1$d개의 기기가 온라인 상태이며 최신 상태임</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="syncthing_terminated">Syncthing이 종료되었습니다</string>
     <string name="config_file_missing">실행에 필수적인 설정 파일이 누락됨</string>

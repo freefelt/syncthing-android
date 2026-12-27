@@ -170,13 +170,13 @@
     <string name="custom_sync_conditions_title">شروط مزامنة مخصصة</string>
     <string name="custom_sync_conditions_description">يَسمح لك بتحديد استثناءات لشروط التشغيل العامة.</string>
     <string name="custom_sync_conditions_dialog">تحديد شروط المزامنة</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="zero">مزامنة: %%‎%1$d‏ مكتمل، لا أجهزة متصلة بالإنترنت</item>
-        <item quantity="one">مزامنة: %%‎%1$d‏ مكتمل، جهاز واحد متصل بالإنترنت</item>
-        <item quantity="two">مزامنة: %%‎%1$d‏ مكتمل، جهازان متصلان بالإنترنت</item>
-        <item quantity="few">مزامنة: %%‎%1$d‏ مكتمل، ‎%2$d‏ أجهزة متصلة بالإنترنت</item>
-        <item quantity="many">مزامنة: %%‎%1$d‏ مكتمل، ‎%2$d‏ جهازًا متصلًا بالإنترنت</item>
-        <item quantity="other">مزامنة: %%‎%1$d‏ مكتمل، ‎%2$d‏ جهاز متصل بالإنترنت</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="zero">Syncing: %1$d%% complete</item>
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="two">Syncing: %1$d%% complete</item>
+        <item quantity="few">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="devices_list_empty">لا توجد أجهزة مُعَدّة. انقر لإضافة جهاز جديد.</string>
     <string name="reason_mobile_data_disallowed">Syncthing غير مكوّن للتشغيل على اتصال بيانات الجوال.</string>
@@ -201,13 +201,13 @@
     <string name="reason_on_flight_mode">Syncthing قيد التشغيل لأنك سمحت له بالعمل عندما يكون وضع الطيران نشطًا.</string>
     <string name="syncthing_active_details">قيد التشغيل: ‎%1$s</string>
     <string name="browse">تصفّح</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="zero">%1$d جهاز متصل ومحدّث</item>
-        <item quantity="one">جهاز واحد (%1$d) متصل ومحدّث</item>
-        <item quantity="two">جهازين متصلين ومحدثين</item>
-        <item quantity="few">%1$d أجهزة متصلة ومحدّثة</item>
-        <item quantity="many">%1$d جهازًا متصلًا ومحدثًا</item>
-        <item quantity="other">%1$d جهاز متصل ومحدث</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="zero">All up to date</item>
+        <item quantity="one">All up to date</item>
+        <item quantity="two">All up to date</item>
+        <item quantity="few">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="syncthing_terminated">تم إنهاؤها</string>
     <string name="folder_run_script_caption">تشغيل برنامج نَصّي</string>

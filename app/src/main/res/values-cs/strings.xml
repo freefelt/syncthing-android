@@ -417,11 +417,11 @@
     <string name="no_recent_changes">Žádné nedávné změny.</string>
     <string name="dialog_settings_restart_app_title">Vyžadován restart</string>
     <string name="syncthing_active_details">Spuštěno: %1$s</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Synchronizace: %1$d%% hotovo, %2$d zařízení je připojeno</item>
-        <item quantity="few">Synchronizace: %1$d%% hotovo, %2$d zařízení je připojena</item>
-        <item quantity="many">Synchronizace: %1$d%% hotovo, %2$d zařízení je připojeno</item>
-        <item quantity="other">Synchronizace: %1$d%% hotovo, %2$d zařízení je připojeno</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="few">Syncing: %1$d%% complete</item>
+        <item quantity="many">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="devices_list_empty">Nejsou nakonfigurována žádná zařízení. Klepnutím přidáte nové zařízení.</string>
     <string name="folder_ignore_delete_description">Expertní volba, která ovlivňuje zpracování příchozích aktualizací indexu.Je-li nastavena, jsou příchozí aktualizace s nastaveným příznakem odstranění ignorovány. Viz https://docs.syncthing.net/advanced/folder-ignoredelete.html</string>
@@ -438,11 +438,11 @@
     <string name="open_file_with">Otevřít soubor pomocí</string>
     <string name="no_devices_configured">Nejsou nakonfigurována žádná zařízení.\nKlepnutím přidáte nové zařízení.</string>
     <string name="button_follow_run_conditions">DODRŽOVAT PODMÍNKY BĚHU</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d zařízení je připojeno a aktuální</item>
-        <item quantity="few">%1$d zařízení jsou připojena a aktuální</item>
-        <item quantity="many">%1$d zařízení je připojeno a aktuální</item>
-        <item quantity="other">%1$d zařízení je připojeno a aktuální</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="few">All up to date</item>
+        <item quantity="many">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="location_permission_desc_api_29">Tip pro Android 10+: „Povolit vždy“</string>
     <string name="back">Zpět</string>

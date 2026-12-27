@@ -548,13 +548,13 @@
     <string name="syncthing_active">Läuft</string>
     <string name="syncthing_active_details">Läuft: %1$s</string>
     <string name="no_remote_devices_connected">Keine entfernten Geräte verbunden</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d Gerät online und aktuell</item>
-        <item quantity="other">%1$d Geräte online und aktuell</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Sync: %1$d %% fertig, %2$d Gerät online</item>
-        <item quantity="other">Sync: %1$d %% fertig, %2$d Geräte online</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">Schläft</string>
     <string name="syncthing_terminated">Beendet</string>

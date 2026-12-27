@@ -102,13 +102,12 @@ public class NotificationHandler {
      */
     public void updatePersistentNotification(SyncthingService service) {
         // Persist previous notification details.
-        updatePersistentNotification(service, true, 0, 0);
+        updatePersistentNotification(service, true, 0);
     }
 
     public void updatePersistentNotification(SyncthingService service,
-                                                    Boolean persistNotificationDetails,
-                                                    int onlineDeviceCount,
-                                                    int totalSyncCompletion) {
+                                             Boolean persistNotificationDetails,
+                                             int totalSyncCompletion) {
         boolean startServiceOnBoot = mPreferences.getBoolean(Constants.PREF_START_SERVICE_ON_BOOT, false);
         State currentServiceState = service.getCurrentState();
         boolean syncthingRunning = currentServiceState == SyncthingService.State.ACTIVE ||
@@ -169,17 +168,15 @@ public class NotificationHandler {
                         mLastNotificationText = mContext.getString(
                                 R.string.syncthing_active_details,
                                 mContext.getResources().getQuantityString(
-                                        R.plurals.device_online_up_to_date,
-                                        onlineDeviceCount,
-                                        onlineDeviceCount
+                                        R.plurals.syncthing_active_up_to_date,
+                                        1
                                 )
                         );
                     } else {
                         mLastNotificationText = mContext.getResources().getQuantityString(
-                                R.plurals.syncthing_active_syncing_device_online,
-                                onlineDeviceCount,
-                                totalSyncCompletion,
-                                onlineDeviceCount
+                                R.plurals.syncthing_active_syncing,
+                                1,
+                                totalSyncCompletion
                         );
                     }
                 }

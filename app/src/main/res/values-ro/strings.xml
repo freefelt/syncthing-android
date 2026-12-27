@@ -517,15 +517,15 @@
     <string name="syncthing_active">Rulează</string>
     <string name="syncthing_active_details">Rulează: %1$s</string>
     <string name="no_remote_devices_connected">Nu sunt conectate dispozitive la distanță</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d dispozitiv online și actualizat</item>
-        <item quantity="few">%1$d dispozitive online și actualizate</item>
-        <item quantity="other">%1$d dispozitive online și actualizate</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="few">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Sincronizare: %1$d%% complet, %2$d dispozitiv online</item>
-        <item quantity="few">Sincronizare: %1$d%% complet, %2$d dispozitive online</item>
-        <item quantity="other">Sincronizare: %1$d%% complet, %2$d dispozitive online</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="few">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">Suspendat</string>
     <string name="syncthing_terminated">Stopat</string>

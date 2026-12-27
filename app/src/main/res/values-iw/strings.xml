@@ -390,16 +390,16 @@
     <string name="syncthing_active">פועל</string>
     <string name="syncthing_active_details">פועל: %1$s</string>
     <string name="no_remote_devices_connected">אין התקנים מרוחקים מחוברים</string>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">מסנכרן: %1$d%% הושלמו, התקן %2$d מקוון</item>
-        <item quantity="two">מסנכרן: %1$d%% הושלמו, %2$d התקנים מקוונים</item>
-        <item quantity="other">מסנכרן: %1$d%% הושלמו, %2$d התקנים מקוונים</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="two">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="syncthing_disabled">במצב שינה</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">התקן %1$d מקוון ומעודכן</item>
-        <item quantity="two">%1$d התקנים מקוונים ומעודכנים</item>
-        <item quantity="other">%1$d התקנים מקוונים ומעודכנים</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="two">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="syncthing_terminated">הופסק</string>
     <string name="config_create_failed">יצירת תצורה נכשלה. בדוק פלט logcat.</string>

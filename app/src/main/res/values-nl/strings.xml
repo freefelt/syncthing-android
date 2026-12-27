@@ -595,9 +595,9 @@
         <item quantity="one">%d minuut</item>
         <item quantity="other">%d minuten</item>
     </plurals>
-    <plurals name="syncthing_active_syncing_device_online">
-        <item quantity="one">Synchroniseren: %1$d%% compleet, %2$d apparaat online</item>
-        <item quantity="other">Synchroniseren: %1$d%% compleet, %2$d apparaten online</item>
+    <plurals name="syncthing_active_syncing">
+        <item quantity="one">Syncing: %1$d%% complete</item>
+        <item quantity="other">Syncing: %1$d%% complete</item>
     </plurals>
     <string name="verbose_log_title">Gedetailleerd log</string>
     <string name="verbose_log_summary">Het activeren van deze instelling zorgt ervoor dat de logs heel gedetailleerd worden.</string>
@@ -633,9 +633,9 @@
     <string name="share_log_file_missing">Het te delen logbestand ontbreekt.</string>
     <string name="share_log_file">Deel logbestand</string>
     <string name="no_remote_devices_connected">Geen ander apparaat verbonden</string>
-    <plurals name="device_online_up_to_date">
-        <item quantity="one">%1$d apparaat online en up-to-date</item>
-        <item quantity="other">%1$d apparaten online en up-to-date</item>
+    <plurals name="syncthing_active_up_to_date">
+        <item quantity="one">All up to date</item>
+        <item quantity="other">All up to date</item>
     </plurals>
     <string name="notification_out_of_disk_space">De SD kaart is vol. Bestand %1$s</string>
     <string name="state_failed_items">Mislukte items (%1$d)</string>
