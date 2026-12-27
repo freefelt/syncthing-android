@@ -44,6 +44,7 @@ public class NotificationHandler {
     private final NotificationChannel mInfoChannel;
 
     private String mLastNotificationText = null;
+    private boolean mHasOfflineDevices = false;
     private Boolean lastStartForegroundService = false;
     private Boolean appShutdownInProgress = false;
 
@@ -102,12 +103,14 @@ public class NotificationHandler {
      */
     public void updatePersistentNotification(SyncthingService service) {
         // Persist previous notification details.
-        updatePersistentNotification(service, true, 0);
+        updatePersistentNotification(service, true, 0, mHasOfflineDevices);
     }
 
     public void updatePersistentNotification(SyncthingService service,
                                              Boolean persistNotificationDetails,
-                                             int totalSyncCompletion) {
+                                             int totalSyncCompletion,
+                                             boolean hasOfflineDevices) {
+        mHasOfflineDevices = hasOfflineDevices;
         boolean startServiceOnBoot = mPreferences.getBoolean(Constants.PREF_START_SERVICE_ON_BOOT, false);
         State currentServiceState = service.getCurrentState();
         boolean syncthingRunning = currentServiceState == SyncthingService.State.ACTIVE ||
@@ -185,6 +188,12 @@ public class NotificationHandler {
             default:
                 text = mContext.getString(R.string.syncthing_terminated);
                 break;
+        }
+
+        if (currentServiceState == State.ACTIVE
+                && mHasOfflineDevices
+                && mPreferences.getBoolean(Constants.PREF_NOTIFICATION_OFFLINE_WARNING, true)) {
+            text = text + " \u26A0\uFE0F";
         }
 
         /**

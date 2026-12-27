@@ -128,85 +128,27 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # Upstream tags point to upstream commits: their tree contains neither
-      # patches/ nor the fork's renamed application id/app name. Apply those
-      # fork customizations to the checked-out tag tree. The Syncthing
-      # completion patch is taken from fork main; the identity rename is
-      # re-applied to the tag's own files so tag builds keep the tag's version.
+      # Upstream tags point to upstream commits and do not contain fork changes.
+      # Apply all fork modifications to app/ (taken from fork main relative to
+      # its upstream base) to the checked-out tag tree. This carries every fork
+      # source change, not only the identity rename, and keeps the tag's version.
       # (A tag created directly in this fork already contains everything.)
-      - name: Apply fork customizations to an upstream tag checkout
+      - name: Apply fork app changes to an upstream tag checkout
         run: |
           set -euo pipefail
           if [ -f "$PATCH_FILE" ]; then
             echo "Fork files are already present in the checked out ref."
             exit 0
           fi
-          echo "Upstream tag does not contain fork files - applying fork customizations."
-          git fetch --no-tags origin main
-          git checkout FETCH_HEAD -- "$PATCH_FILE"
-
-          python3 - <<'PY'
-          import glob
-          import re
-          from pathlib import Path
-
-          gradle = Path("app/build.gradle.kts")
-          text, count = re.subn(
-              r'applicationId = "[^"]*"',
-              'applicationId = "com.github.freefelt.syncthing"',
-              gradle.read_text(),
-              count=1,
-          )
-          if count != 1:
-              raise SystemExit("applicationId not found in app/build.gradle.kts")
-          gradle.write_text(text)
-
-          def rewrite_plural(text, old_name, new_name, new_text):
-              pattern = re.compile(
-                  r'<plurals name="' + re.escape(old_name) + r'">.*?</plurals>',
-                  re.DOTALL,
-              )
-
-              def repl(match):
-                  quantities = re.findall(r'quantity="([^"]+)"', match.group(0))
-                  items = "".join(
-                      '        <item quantity="' + quantity + '">' + new_text + "</item>\n"
-                      for quantity in quantities
-                  )
-                  return '<plurals name="' + new_name + '">\n' + items + "    </plurals>"
-
-              return pattern.sub(repl, text)
-
-          for name in glob.glob("app/src/main/res/values*/strings.xml"):
-              path = Path(name)
-              text = path.read_text()
-              text = re.sub(
-                  r'(<string name="app_name">).*?(</string>)',
-                  r'\1Syncthing\2',
-                  text,
-              )
-              text = text.replace("Syncthing-Fork", "Syncthing")
-              text = text.replace(
-                  "https://github.com/researchxxl/syncthing-android",
-                  "https://github.com/freefelt/syncthing-android",
-              )
-              text = rewrite_plural(
-                  text,
-                  "device_online_up_to_date",
-                  "syncthing_active_up_to_date",
-                  "All up to date",
-              )
-              text = rewrite_plural(
-                  text,
-                  "syncthing_active_syncing_device_online",
-                  "syncthing_active_syncing",
-                  "Syncing: %1$d%% complete",
-              )
-              path.write_text(text)
-
-          print("Applied fork applicationId and app name to the tag tree.")
-          PY
-
+          echo "Upstream tag does not contain fork files - applying fork app changes."
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          git fetch --no-tags https://github.com/researchxxl/syncthing-android.git \
+            '+refs/heads/main:refs/remotes/upstream/main'
+          git checkout refs/remotes/origin/main -- "$PATCH_FILE"
+          git diff --binary refs/remotes/upstream/main...refs/remotes/origin/main -- app \
+            > "$RUNNER_TEMP/fork-app.patch"
+          test -s "$RUNNER_TEMP/fork-app.patch"
+          git apply --3way "$RUNNER_TEMP/fork-app.patch"
           git status --short
 
       # The Syncthing submodule lives at syncthing/src/github.com/syncthing/syncthing.

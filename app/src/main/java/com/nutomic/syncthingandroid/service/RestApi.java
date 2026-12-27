@@ -172,6 +172,7 @@ public class RestApi {
     private LocalCompletion mLocalCompletion;
     private RemoteCompletion mRemoteCompletion;
     private int mLastTotalSyncCompletion = -1;
+    private boolean mLastHasOfflineDevices = false;
 
     private Boolean hasShutdown = false;
 
@@ -1519,15 +1520,35 @@ public class RestApi {
         }
 
         int totalSyncCompletion = getTotalSyncCompletion();
-        if (totalSyncCompletion == mLastTotalSyncCompletion) {
+        boolean hasOfflineDevices = hasOfflineDevices();
+        if (totalSyncCompletion == mLastTotalSyncCompletion &&
+                hasOfflineDevices == mLastHasOfflineDevices) {
             return;
         }
         mNotificationHandler.updatePersistentNotification(
                 (SyncthingService) mContext,
                 false,                                              // Do not persist previous notification text.
-                totalSyncCompletion
+                totalSyncCompletion,
+                hasOfflineDevices
         );
         mLastTotalSyncCompletion = totalSyncCompletion;
+        mLastHasOfflineDevices = hasOfflineDevices;
+    }
+
+    /**
+     * Returns whether at least one configured remote device is offline.
+     * Paused devices are ignored because being offline is intentional for them.
+     */
+    private boolean hasOfflineDevices() {
+        for (Device device : getDevices(false)) {
+            if (device.paused) {
+                continue;
+            }
+            if (!mRemoteCompletion.getDeviceStatus(device.deviceID).connected) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Gson getGson() {

@@ -47,6 +47,7 @@ fun SettingsUserInterfaceScreen() {
     val startInWebGui = rememberPreferenceState(Constants.PREF_START_INTO_WEB_GUI, false)
     val hideFromRecents = rememberPreferenceState(Constants.PREF_HIDE_FROM_RECENTS, false)
     val showQuickExitButton = rememberPreferenceState(Constants.PREF_SHOW_QUICK_EXIT_BUTTON, true)
+    val notificationOfflineWarning = rememberPreferenceState(Constants.PREF_NOTIFICATION_OFFLINE_WARNING, true)
 
     SettingsScaffold(
         title = stringResource(R.string.category_user_interface),
@@ -109,6 +110,13 @@ fun SettingsUserInterfaceScreen() {
             SwitchPreference(
                 title = { Text(stringResource(R.string.show_quick_exit_button_title)) },
                 state = showQuickExitButton,
+            )
+        }
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.notification_offline_warning_title)) },
+                summary = { Text(stringResource(R.string.notification_offline_warning_summary)) },
+                state = notificationOfflineWarning,
             )
         }
     }

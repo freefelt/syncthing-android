@@ -54,6 +54,7 @@ public class Constants {
     public static final String PREF_START_SERVICE_ON_BOOT       = "always_run_in_background";
     public static final String PREF_BROADCAST_SERVICE_CONTROL   = "broadcast_service_control";
     public static final String PREF_ALLOW_OVERWRITE_FILES       = "allow_overwrite_files";
+    public static final String PREF_NOTIFICATION_OFFLINE_WARNING = "notification_offline_warning";
 
     // Preferences - Syncthing Options
     public static final String PREF_WEBUI_USERNAME              = "webui_username";

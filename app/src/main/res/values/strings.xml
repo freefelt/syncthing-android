@@ -943,6 +943,9 @@
     <string name="syncthing_active">Running</string>
     <string name="syncthing_active_details">Running: %1$s</string>
     <string name="no_remote_devices_connected">No remote devices connected</string>
+    <string name="notification_offline_warning_title">Offline device warning</string>
+    <string name="notification_offline_warning_summary">Show ⚠️ in the running notification while a remote device is offline.</string>
+
 
     <plurals name="syncthing_active_up_to_date">
         <item quantity="one">All up to date</item>
