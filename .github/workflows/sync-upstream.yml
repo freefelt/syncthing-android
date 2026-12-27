@@ -13,6 +13,9 @@ name: Sync Upstream
 on:
   schedule:
     - cron: '0 4 * * *'
+  push:
+    paths:
+      - '.github/workflows/sync-upstream.yml'
   workflow_dispatch:
 
 permissions:

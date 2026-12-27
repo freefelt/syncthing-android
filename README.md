@@ -9,7 +9,7 @@
 [![Sync Upstream](https://github.com/freefelt/syncthing-android/actions/workflows/sync-upstream.yml/badge.svg?branch=main)](https://github.com/freefelt/syncthing-android/actions/workflows/sync-upstream.yml)
 [![License](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/freefelt/syncthing-android/total)](https://github.com/freefelt/syncthing-android/releases)
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.github.freefelt.syncthing%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffreefelt%2Fsyncthing-android%22%2C%22author%22%3A%22freefelt%22%2C%22name%22%3A%22Syncthing%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22com.github.freefelt.syncthing%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="22"></a>
+[![Get it on Obtainium](https://img.shields.io/badge/Get%20it%20on-Obtainium-7A4CF0)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.github.freefelt.syncthing%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffreefelt%2Fsyncthing-android%22%2C%22author%22%3A%22freefelt%22%2C%22name%22%3A%22Syncthing%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22com.github.freefelt.syncthing%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D)
 
 </div>
 
