@@ -55,6 +55,8 @@ public class Constants {
     public static final String PREF_BROADCAST_SERVICE_CONTROL   = "broadcast_service_control";
     public static final String PREF_ALLOW_OVERWRITE_FILES       = "allow_overwrite_files";
     public static final String PREF_NOTIFICATION_OFFLINE_WARNING = "notification_offline_warning";
+    public static final String PREF_NOTIFICATION_STATUS_ICON   = "notification_status_icon";
+    public static final String PREF_NOTIFICATION_EXIT_BUTTON   = "notification_exit_button";
 
     // Preferences - Syncthing Options
     public static final String PREF_WEBUI_USERNAME              = "webui_username";

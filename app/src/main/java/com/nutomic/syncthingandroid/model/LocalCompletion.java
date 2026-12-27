@@ -119,6 +119,27 @@ public class LocalCompletion {
     }
 
     /**
+     * Returns whether any active folder reports failed items or an error state.
+     */
+    public boolean hasFolderErrors() {
+        synchronized(mFolderMapLock) {
+            for (Map.Entry<String, Map.Entry<FolderStatus, CachedFolderStatus>> folder : mFolderMap.entrySet()) {
+                if (folder.getValue().getValue().paused) {
+                    continue;
+                }
+                FolderStatus status = folder.getValue().getKey();
+                if (status == null) {
+                    continue;
+                }
+                if (status.errors > 0 || "error".equals(status.state) || "unknown".equals(status.state)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    /**
      * Returns local folder status including completion info.
      */
     public final Map.Entry<FolderStatus, CachedFolderStatus> getFolderStatus (final String folderId) {

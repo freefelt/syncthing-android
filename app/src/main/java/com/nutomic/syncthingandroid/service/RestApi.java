@@ -173,6 +173,7 @@ public class RestApi {
     private RemoteCompletion mRemoteCompletion;
     private int mLastTotalSyncCompletion = -1;
     private boolean mLastHasOfflineDevices = false;
+    private boolean mLastHasFolderErrors = false;
 
     private Boolean hasShutdown = false;
 
@@ -1521,18 +1522,22 @@ public class RestApi {
 
         int totalSyncCompletion = getTotalSyncCompletion();
         boolean hasOfflineDevices = hasOfflineDevices();
+        boolean hasFolderErrors = mLocalCompletion.hasFolderErrors();
         if (totalSyncCompletion == mLastTotalSyncCompletion &&
-                hasOfflineDevices == mLastHasOfflineDevices) {
+                hasOfflineDevices == mLastHasOfflineDevices &&
+                hasFolderErrors == mLastHasFolderErrors) {
             return;
         }
         mNotificationHandler.updatePersistentNotification(
                 (SyncthingService) mContext,
                 false,                                              // Do not persist previous notification text.
                 totalSyncCompletion,
-                hasOfflineDevices
+                hasOfflineDevices,
+                hasFolderErrors
         );
         mLastTotalSyncCompletion = totalSyncCompletion;
         mLastHasOfflineDevices = hasOfflineDevices;
+        mLastHasFolderErrors = hasFolderErrors;
     }
 
     /**

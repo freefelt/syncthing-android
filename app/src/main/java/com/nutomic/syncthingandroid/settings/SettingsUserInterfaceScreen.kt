@@ -48,6 +48,8 @@ fun SettingsUserInterfaceScreen() {
     val hideFromRecents = rememberPreferenceState(Constants.PREF_HIDE_FROM_RECENTS, false)
     val showQuickExitButton = rememberPreferenceState(Constants.PREF_SHOW_QUICK_EXIT_BUTTON, true)
     val notificationOfflineWarning = rememberPreferenceState(Constants.PREF_NOTIFICATION_OFFLINE_WARNING, true)
+    val notificationStatusIcon = rememberPreferenceState(Constants.PREF_NOTIFICATION_STATUS_ICON, true)
+    val notificationExitButton = rememberPreferenceState(Constants.PREF_NOTIFICATION_EXIT_BUTTON, true)
 
     SettingsScaffold(
         title = stringResource(R.string.category_user_interface),
@@ -109,7 +111,15 @@ fun SettingsUserInterfaceScreen() {
         item {
             SwitchPreference(
                 title = { Text(stringResource(R.string.show_quick_exit_button_title)) },
+                summary = { Text(stringResource(R.string.show_quick_exit_button_summary)) },
                 state = showQuickExitButton,
+            )
+        }
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.notification_status_icon_title)) },
+                summary = { Text(stringResource(R.string.notification_status_icon_summary)) },
+                state = notificationStatusIcon,
             )
         }
         item {
@@ -117,6 +127,13 @@ fun SettingsUserInterfaceScreen() {
                 title = { Text(stringResource(R.string.notification_offline_warning_title)) },
                 summary = { Text(stringResource(R.string.notification_offline_warning_summary)) },
                 state = notificationOfflineWarning,
+            )
+        }
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.notification_exit_button_title)) },
+                summary = { Text(stringResource(R.string.notification_exit_button_summary)) },
+                state = notificationExitButton,
             )
         }
     }

@@ -44,7 +44,9 @@ public class NotificationHandler {
     private final NotificationChannel mInfoChannel;
 
     private String mLastNotificationText = null;
+    private int mLastTotalSyncCompletion = -1;
     private boolean mHasOfflineDevices = false;
+    private boolean mHasFolderErrors = false;
     private Boolean lastStartForegroundService = false;
     private Boolean appShutdownInProgress = false;
 
@@ -103,14 +105,18 @@ public class NotificationHandler {
      */
     public void updatePersistentNotification(SyncthingService service) {
         // Persist previous notification details.
-        updatePersistentNotification(service, true, 0, mHasOfflineDevices);
+        updatePersistentNotification(service, true, mLastTotalSyncCompletion,
+                mHasOfflineDevices, mHasFolderErrors);
     }
 
     public void updatePersistentNotification(SyncthingService service,
                                              Boolean persistNotificationDetails,
                                              int totalSyncCompletion,
-                                             boolean hasOfflineDevices) {
+                                             boolean hasOfflineDevices,
+                                             boolean hasFolderErrors) {
+        mLastTotalSyncCompletion = totalSyncCompletion;
         mHasOfflineDevices = hasOfflineDevices;
+        mHasFolderErrors = hasFolderErrors;
         boolean startServiceOnBoot = mPreferences.getBoolean(Constants.PREF_START_SERVICE_ON_BOOT, false);
         State currentServiceState = service.getCurrentState();
         boolean syncthingRunning = currentServiceState == SyncthingService.State.ACTIVE ||
@@ -217,12 +223,14 @@ public class NotificationHandler {
         NotificationChannel channel = syncthingRunning ? mPersistentChannel : mPersistentChannelWaiting;
         NotificationCompat.Builder builder = getNotificationBuilder(channel)
                 .setContentTitle(text)
-                .setSmallIcon(R.drawable.ic_stat_notify)
+                .setSmallIcon(getNotificationSmallIcon(currentServiceState, totalSyncCompletion))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_MIN)
-                .setContentIntent(PendingIntent.getActivity(mContext, 0, openAppIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
-                .addAction(R.drawable.baseline_close_24, mContext.getString(R.string.exit), exitPendingIntent);
+                .setContentIntent(PendingIntent.getActivity(mContext, 0, openAppIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        if (mPreferences.getBoolean(Constants.PREF_NOTIFICATION_EXIT_BUTTON, true)) {
+            builder.addAction(R.drawable.baseline_close_24, mContext.getString(R.string.exit), exitPendingIntent);
+        }
         if (!appShutdownInProgress) {
             if (startForegroundService) {
                 Log.v(TAG, "Starting foreground service or updating notification");
@@ -242,6 +250,34 @@ public class NotificationHandler {
 
         // Remember last notification visibility.
         lastStartForegroundService = startForegroundService;
+    }
+
+    private int getNotificationSmallIcon(State currentServiceState, int totalSyncCompletion) {
+        if (!mPreferences.getBoolean(Constants.PREF_NOTIFICATION_STATUS_ICON, true)) {
+            return R.drawable.ic_stat_notify;
+        }
+        switch (currentServiceState) {
+            case ERROR:
+            case INIT:
+                return R.drawable.ic_stat_notify_error;
+            case DISABLED:
+                return R.drawable.ic_stat_notify_paused;
+            case STARTING:
+                return R.drawable.ic_stat_notify_starting;
+            case ACTIVE:
+                if (mHasFolderErrors) {
+                    return R.drawable.ic_stat_notify_error;
+                }
+                if (totalSyncCompletion == -1) {
+                    return R.drawable.ic_stat_notify;
+                }
+                if (totalSyncCompletion == 100) {
+                    return R.drawable.ic_stat_notify_done;
+                }
+                return R.drawable.ic_stat_notify_syncing;
+            default:
+                return R.drawable.ic_stat_notify;
+        }
     }
 
     /**
