@@ -85,6 +85,16 @@
             android:textSize="11sp"
             android:textStyle="bold"
             tools:ignore="SmallSp" />
+
+        <ImageView
+            android:id="@+id/ivTotalSyncComplete"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_centerInParent="true"
+            android:contentDescription="@string/state_up_to_date"
+            android:src="@drawable/baseline_done_24"
+            android:tint="#76ff03"
+            android:visibility="gone" />
     </RelativeLayout>
 
 </androidx.appcompat.widget.Toolbar>

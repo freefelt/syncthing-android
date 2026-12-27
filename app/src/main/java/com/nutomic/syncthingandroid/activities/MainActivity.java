@@ -617,9 +617,11 @@ public class MainActivity extends SyncthingActivity
         View topRelTotalSyncProgress = (View) findViewById(R.id.topRelTotalSyncProgress);
         ProgressBar pbTotalSyncComplete = (ProgressBar) findViewById(R.id.pbTotalSyncComplete);
         TextView tvTotalSyncComplete = (TextView) findViewById(R.id.tvTotalSyncComplete);
+        View ivTotalSyncComplete = (View) findViewById(R.id.ivTotalSyncComplete);
         if (topRelTotalSyncProgress == null ||
                 pbTotalSyncComplete == null ||
-                tvTotalSyncComplete == null) {
+                tvTotalSyncComplete == null ||
+                ivTotalSyncComplete == null) {
             return;
         }
 
@@ -639,8 +641,17 @@ public class MainActivity extends SyncthingActivity
             return;
         }
         topRelTotalSyncProgress.setVisibility(View.VISIBLE);
-        pbTotalSyncComplete.setProgress(totalSyncCompletePercent);
-        tvTotalSyncComplete.setText(Integer.toString(totalSyncCompletePercent));
+        if (totalSyncCompletePercent == 100) {
+            pbTotalSyncComplete.setVisibility(View.GONE);
+            tvTotalSyncComplete.setVisibility(View.GONE);
+            ivTotalSyncComplete.setVisibility(View.VISIBLE);
+        } else {
+            pbTotalSyncComplete.setVisibility(View.VISIBLE);
+            tvTotalSyncComplete.setVisibility(View.VISIBLE);
+            ivTotalSyncComplete.setVisibility(View.GONE);
+            pbTotalSyncComplete.setProgress(totalSyncCompletePercent);
+            tvTotalSyncComplete.setText(Integer.toString(totalSyncCompletePercent));
+        }
     }
 
     /**
