@@ -945,6 +945,14 @@
     <string name="no_remote_devices_connected">No remote devices connected</string>
     <string name="notification_offline_warning_title">Offline device warning</string>
     <string name="notification_offline_warning_summary">Show ⚠️ in the running notification while a remote device is offline.</string>
+    <string name="notification_expanded_up_to_date">Everything is up to date. Tap to open Syncthing.</string>
+    <string name="notification_expanded_syncing">Syncthing is syncing. Tap to open it for details.</string>
+    <string name="notification_expanded_folder_errors">Some folders report errors. Tap to open Syncthing for details.</string>
+    <string name="notification_expanded_no_devices">No remote devices are connected. Syncthing will keep trying.</string>
+    <string name="notification_expanded_sleeping">Syncthing is not running. Tap to open the app.</string>
+    <string name="notification_expanded_starting">Syncthing is starting…</string>
+    <string name="notification_expanded_error">Syncthing stopped with an error. Tap to open Syncthing for details.</string>
+    <string name="notification_expanded_default">Tap to open Syncthing.</string>
     <string name="notification_status_icon_title">Status bar state icon</string>
     <string name="notification_status_icon_summary">Change the notification icon for syncing, up to date, error and paused states.</string>
     <string name="notification_exit_button_title">Exit button in notification</string>

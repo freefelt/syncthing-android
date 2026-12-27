@@ -227,7 +227,9 @@ public class NotificationHandler {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_MIN)
-                .setContentIntent(PendingIntent.getActivity(mContext, 0, openAppIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+                .setContentIntent(PendingIntent.getActivity(mContext, 0, openAppIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(
+                        getNotificationExpandedText(currentServiceState, totalSyncCompletion)));
         if (mPreferences.getBoolean(Constants.PREF_NOTIFICATION_EXIT_BUTTON, true)) {
             builder.addAction(R.drawable.baseline_close_24, mContext.getString(R.string.exit), exitPendingIntent);
         }
@@ -250,6 +252,31 @@ public class NotificationHandler {
 
         // Remember last notification visibility.
         lastStartForegroundService = startForegroundService;
+    }
+
+    private String getNotificationExpandedText(State currentServiceState, int totalSyncCompletion) {
+        switch (currentServiceState) {
+            case ERROR:
+            case INIT:
+                return mContext.getString(R.string.notification_expanded_error);
+            case DISABLED:
+                return mContext.getString(R.string.notification_expanded_sleeping);
+            case STARTING:
+                return mContext.getString(R.string.notification_expanded_starting);
+            case ACTIVE:
+                if (mHasFolderErrors) {
+                    return mContext.getString(R.string.notification_expanded_folder_errors);
+                }
+                if (totalSyncCompletion == -1) {
+                    return mContext.getString(R.string.notification_expanded_no_devices);
+                }
+                if (totalSyncCompletion == 100) {
+                    return mContext.getString(R.string.notification_expanded_up_to_date);
+                }
+                return mContext.getString(R.string.notification_expanded_syncing);
+            default:
+                return mContext.getString(R.string.notification_expanded_default);
+        }
     }
 
     private int getNotificationSmallIcon(State currentServiceState, int totalSyncCompletion) {
