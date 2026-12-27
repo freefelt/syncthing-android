@@ -100,7 +100,7 @@
 
     <!-- Title of the exit app when running as a service confirmation dialog -->
     <string name="dialog_exit_while_running_as_service_title">Confirm to quit app</string>
-    <string name="dialog_exit_while_running_as_service_message">For your consideration: You configured the app to start automatically on boot. Therefore it monitors run conditions and syncs at any time in the background when conditions match. You should only quit manually if you run into severe problems. Otherwise, disable \'Start automatically on boot \' in the settings. Would you like to quit now until the device rebooted\?</string>
+    <string name="dialog_exit_while_running_as_service_message">You have enabled \'Always run in background\'. The app monitors run conditions and syncs in the background whenever they match. You should only quit manually if you run into severe problems. Otherwise, disable \'Always run in background\' in the settings. Quit now until the device reboots\?</string>
 
     <!-- Title of the "add folder" menu action -->
     <string name="add_folder">Add Folder</string>
@@ -544,8 +544,8 @@
 
     <!-- Preferences - Behaviour -->
 
-    <string name="behaviour_autostart_title">Autostart</string>
-    <string name="behaviour_autostart_summary">Start app automatically on operating system startup.</string>
+    <string name="behaviour_autostart_title">Always run in background</string>
+    <string name="behaviour_autostart_summary">Start automatically on boot and keep monitoring run conditions in the background. While this is on, the floating Exit button is hidden.</string>
 
 
     <string name="allow_overwrite_files_title">Overwrite files when sharing into a folder</string>
@@ -1141,6 +1141,6 @@
     <string name="no_app_to_open_link">No app available to open this link.</string>
     <string name="hide_from_recents_title">Hide from recent apps</string>
     <string name="hide_from_recents_summary">Default: Disabled. Hide the app\'s tasks from the recent apps switcher. This only changes task visibility, not synchronization or Android\'s background restrictions.</string>
-    <string name="show_quick_exit_button_title">Show quick exit button in main view</string>
-    <string name="show_quick_exit_button_summary">Show the floating Exit button on the main screen when Autostart is off.</string>
+    <string name="show_quick_exit_button_title">Show floating Exit button</string>
+    <string name="show_quick_exit_button_summary">Show the floating Exit button on the main screen when Always run in background is off.</string>
 </resources>
