@@ -3,12 +3,12 @@ name: Sync Upstream
 # Pulls researchxxl/syncthing-android into this fork and queues the fork build.
 #
 # - Merges upstream main into fork main every day at 04:00 UTC.
-# - Pushes upstream tags to the fork.
+# - Pushes new upstream tags to the fork (re-pointed at the fork main commit).
 # - Fork-owned files (patches/ and the two fork workflows) are never overwritten.
 # - Because pushes made with GITHUB_TOKEN do not trigger other workflows, the
 #   fork build is started explicitly with `gh workflow run` (workflow_dispatch).
-# - If merging upstream breaks the completion patch, nothing is pushed and an
-#   issue is opened so the patch can be updated.
+# - If merging upstream breaks the completion patch, nothing is pushed and the
+#   workflow fails with a summary message so the patch can be updated.
 
 on:
   schedule:
@@ -21,7 +21,6 @@ on:
 permissions:
   contents: write
   actions: write
-  issues: write
 
 concurrency:
   group: sync-upstream
@@ -140,14 +139,26 @@ jobs:
           comm -23 "$RUNNER_TEMP/local-tags.txt" "$RUNNER_TEMP/fork-tags.txt" > "$RUNNER_TEMP/new-tags.txt" || true
 
           if [ -s "$RUNNER_TEMP/new-tags.txt" ]; then
-            echo "New upstream tags to push:"
+            echo "New upstream tags:"
             cat "$RUNNER_TEMP/new-tags.txt"
             mapfile -t NEW_TAGS < "$RUNNER_TEMP/new-tags.txt"
             REFS=()
             for TAG in "${NEW_TAGS[@]}"; do
+              if ! git merge-base --is-ancestor "$TAG^{commit}" HEAD; then
+                echo "Skipping ${TAG}: its commit is not part of fork main."
+                continue
+              fi
+              # Point the tag at fork main, not at the upstream commit. The
+              # upstream tree differs from main in .github/workflows, and
+              # pushes made with GITHUB_TOKEN may not create/update workflow
+              # files. main already contains the tagged upstream commit plus
+              # all fork changes, so this is the same release with our changes.
+              git tag -f "${TAG}" HEAD
               REFS+=("refs/tags/${TAG}")
             done
-            git push origin "${REFS[@]}"
+            if [ "${#REFS[@]}" -gt 0 ]; then
+              git push origin "${REFS[@]}"
+            fi
           else
             echo "No new upstream tags."
           fi
@@ -190,20 +201,12 @@ jobs:
           set -euo pipefail
           gh workflow run build-fork.yml --ref main
 
-      - name: Report failure as an issue
+      - name: Report failure in the job summary
         if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          TITLE="Automatic upstream sync failed"
-          BODY="The upstream sync workflow failed. See the workflow run: ${RUN_URL}"
-          NUMBER=$(gh issue list --state open --limit 100 --json number,title \
-            --jq '.[] | select(.title == "'"$TITLE"'") | .number' | head -n 1 || true)
-          if [ -n "${NUMBER:-}" ]; then
-            gh issue comment "$NUMBER" --body "$BODY"
-          else
-            gh issue create --title "$TITLE" --body "$BODY"
-          fi
+          {
+            echo "## Upstream sync failed"
+            echo
+            echo "See the workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } >> "$GITHUB_STEP_SUMMARY"
